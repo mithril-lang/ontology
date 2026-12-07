@@ -29,6 +29,34 @@ uv run scripts/gen_dm2_ttl.py --check  # exit 3 if the committed files are stale
 
 The script checks the counts stated in this README (196 classes, 100 object properties, 205 sub-class edges, 103 sub-property edges, 86 domains, 88 ranges, 83 node shapes) and that no IRI is dangling.
 
+### Palantir OSDK ontology-as-code (for Foundry / OSDK consumers)
+
+[`scripts/gen_dm2_osdk.py`](scripts/gen_dm2_osdk.py) writes the same DM2 content as [Palantir OSDK ontology-as-code](https://palantir.github.io/osdk-ts/ontology-as-code.md) for `@osdk/maker`. It reuses the derivation and count checks of `scripts/gen_dm2_ttl.py`, so the IRIs, edges and places are the same.
+
+| File | Role |
+|---|---|
+| [`osdk/.ontology/ontology.mts`](osdk/.ontology/ontology.mts) | `defineSharedPropertyType` / `defineInterface` / `defineObject` / `defineInterfaceLinkConstraint` / `defineLink` calls (generated) |
+| [`osdk/package.json`](osdk/package.json) | Pins `@osdk/maker` 0.97.0 exactly (the maker CLI and IR are pre-1.0) |
+
+```bash
+uv run scripts/gen_dm2_osdk.py           # regenerate osdk/.ontology/ontology.mts
+uv run scripts/gen_dm2_osdk.py --check   # exit 3 if the committed file is stale, 1 if a count check fails
+cd osdk && pnpm install && pnpm run build # maker validates the definitions and writes osdk/ontology.json (IR, not committed)
+```
+
+Mapping (checked counts in parentheses):
+
+- **Entities.** Every class (196) and every association (100) is an entity; the three punned terms (`TupleType`, `tuple`, `WholePartType`) are one entity each, so there are 293. IDEAS treats an association as a tuple type, a kind of `Thing`, so associations get the same treatment as classes. Each entity is an interface `<Name>Interface` and an object type `<Name>` that implements it. An association's object type holds its tuples.
+- **Hierarchy.** `rdfs:subClassOf` and `rdfs:subPropertyOf` are both the interface's `extends` (205 + 103 = 308). Querying an interface returns the individuals of every subclass, and the tuples of every sub-association: querying `WholePartTypeInterface` also returns `activityPartOfCapability` tuples. Both hierarchies end at `Thing`, which declares the shared property types `iri` (primary key), `name` (title) and an optional `description`; every other interface inherits them.
+- **Places.** Each association has place links from its tuple to the individual in each place: an interface link constraint `place1` / `place2` (and `place3` for `associationOfInformation`), `toOne`, and a one-to-many link type whose foreign key is the tuple object's `place1` / `place2` / `place3` property (201). Domain is `place1Type` and range is `place2Type`, as above.
+- **Direct links.** Each association is also a link from place1 to place2, for traversal without going through tuples: an interface link constraint (`toMany`) and a many-to-many link type, named after the association on the place1 side and `<association>Inverse` on the place2 side (100).
+- **Untyped places.** Where the DM2 does not type a place, it is filled with the association's IDEAS `placeType` when one is stated (`TupleType` → `Type`, `tuple` → `Thing`), otherwise with `Thing`, the OWL default. The filled places (26) say so in the link description.
+- **IDEAS instance links.** `powertypeInstance` (106) and `typeInstance` (6) relate classes to classes, and OSDK has no relation between types, so they are read at instance level as many-to-many link types: for `powertypeInstance(Activity, ActivityType)`, an `ActivityType` individual has `Activity` members (`Activity.memberOfActivityType`, `ActivityType.ActivityMembers`).
+- All interface link constraints are `required: false`. A sub-association's interface restates `place1` / `place2` with its narrower place types; `maker` accepts this, but it has not been tried on a Foundry install.
+- `Property` is an OSDK reserved word, so its object type is `Dm2Property`; its display name and interface (`PropertyInterface`) keep the DM2 name. It is the only renamed term.
+
+In all, 293 object types, 293 interfaces, 301 interface link constraints and 413 link types (201 place, 100 direct, 112 IDEAS). Object types have no datasource configured; `maker` gives each the default dataset datasource. Only the EA connectors with an empty end (see above) are not expressed.
+
 ### Sources
 
 Both files come from the DoD CIO [DM2 Data Dictionary and Model Files](https://dowcio.war.gov/Library/DoD-Architecture-Framework/dodaf20_logical/) page:

@@ -115,3 +115,6 @@ playwright/.cache/
 # package-lock.json
 
 material
+# OSDK ontology IR (built by `cd osdk && pnpm run build`)
+osdk/ontology.json
+osdk/value-types.json
