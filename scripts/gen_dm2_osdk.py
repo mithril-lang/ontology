@@ -10,23 +10,24 @@
 導出は scripts/gen_dm2_ttl.py の derive / build をそのまま使う（同じ source、同じ規則、同じ件数検査）。
 TTL/JSON の OWL 公理を OSDK の語彙へ写す規則:
 
-- owl:Class（196、external と punning の Class facet を含む）
-    -> interface `<Class>Interface`。rdfs:subClassOf は interface の `extends`。
-    -> object type `<Class>`。自クラスの interface を implements する。
-    DM2 名が OSDK の予約語に当たる object type（Property の 1 件）は `Dm2<Class>` にする。
-- インスタンスの識別と表示は 3 つの shared property type で持つ:
-    `iri`（主キー、必須）、`name`（タイトル、必須）、`description`（任意）。
-    subClassOf の根（Thing と WholePartType）の interface がこの 3 つを宣言し、他は extends で継承する。
-- owl:ObjectProperty のうち domain と range が両方あるもの（83 = SHACL node shape と同数）:
-    -> interface link constraint（domain interface -> range interface、toMany、required: false）。
-       OWL の domain/range は subclass に継承されるので、interface 側が意味論上の本体。
-    -> many-to-many link type（domain object -> range object）。具体的な object 間の辿り口。
-       domain 側の link 名はプロパティ名、range 側は `<property>Inverse`。
-       place 順は README の規約どおり domain = place1Type、range = place2Type。
-- 次は定義しない（TTL/JSON が持つ）。subPropertyOf 103 は OSDK の link に上位型がなく対応物がない。
-  domain/range が揃わない 17 は link に両端が要るが、source が端を述べないので補わない。
-  IDEAS powertypeInstance / typeInstance はクラス間の関係で、OSDK に型どうしの関係がない。n-ary place も同様。
-  件数は stdout の COUNT 行と README に書く。
+- 実体 = owl:Class（196）∪ owl:ObjectProperty（100）。punning の 3 件（TupleType / tuple / WholePartType）は
+  1 つにまとめるので 293。IDEAS では関連（tuple type）も Thing の一種なので、関連も実体として持つ。
+    -> interface `<Name>Interface`。rdfs:subClassOf と rdfs:subPropertyOf はどちらも `extends`（205 + 103）。
+       上位の interface を問い合わせると、下位クラスの個体と下位関連の tuple が返る。
+    -> object type `<Name>`。自分の interface を implements する。関連の object type は tuple を持つ。
+    DM2 名が OSDK の予約語に当たる object type（Property の 1 件）は `Dm2<Name>` にする。
+- 個体の識別と表示は shared property type `iri`（主キー）・`name`（タイトル）・`description`（任意）。
+  extends の根は Thing だけで、Thing の interface が 3 つを宣言し、他は継承する。
+- 関連ごとに:
+    -> place link: tuple -> 各 place の個体。interface link constraint（`place1` / `place2` / `place3`、toOne）と
+       one-to-many link（tuple object の `place1` などが外部キー）。
+    -> 直接 link: place1 -> place2。interface link constraint（toMany）と many-to-many link。
+       place1 側の名前は関連名、place2 側は `<関連名>Inverse`。
+    place1Type = domain、place2Type = range（README の規約）。DM2 が型を述べない place は、その関連の
+    IDEAS placeType があればそれ、なければ Thing（OWL の既定）で埋め、description に明記する（26 place）。
+    constraint はすべて required: false。
+- IDEAS powertypeInstance（106）/ typeInstance（6）は個体レベルの読みで many-to-many link にする:
+  powertypeInstance(A, B) は B 個体が A 個体を members に持つ。A 側 `memberOf<B>`、B 側 `<A>Members`。
 
 終了コード: 0 = 生成（または --check で一致）/ 1 = 件数・参照の検査に失敗 / 3 = --check で差分あり。
 """
@@ -45,11 +46,12 @@ OUT_MTS = ROOT / "osdk" / ".ontology" / "ontology.mts"
 
 # README の OSDK 節が主張する件数。変わったら理由を README に書くこと。
 EXPECTED = {
-    "object_types": 196,
-    "interfaces": 196,
-    "interface_extends": 205,
-    "interface_link_constraints": 83,
-    "link_types": 83,
+    "object_types": 293,  # クラス 196 + 関連 100 - punning 3
+    "interfaces": 293,
+    "interface_extends": 308,  # subClassOf 205 + subPropertyOf 103
+    "interface_link_constraints": 301,  # place 201 + 直接 100
+    "link_types": 413,  # place 201 + 直接 100 + IDEAS 112
+    "filled_places": 26,
 }
 
 SPTS = ("iri", "name", "description")
@@ -102,15 +104,48 @@ def render(src: dict, doc: dict) -> tuple[str, dict, list[str]]:
                 "Kept so every EA connector is expressed instead of dropped.")
 
     classes = {c["name"]: c for c in doc["classes"]}
-    parents = {n: [local(p) for p in c["sub_class_of"]] for n, c in classes.items()}
-    order = topo(list(classes), parents)
+    props = {p["name"]: p for p in doc["properties"]}
+    # 実体 = クラス ∪ 関連。punning（TupleType / tuple / WholePartType）は 1 つの実体にまとめる。
+    entities = sorted(set(classes) | set(props))
+    parents: dict[str, list[str]] = {}
+    for n in entities:
+        ps = [local(x) for x in classes[n]["sub_class_of"]] if n in classes else []
+        ps += [local(x) for x in props[n]["sub_property_of"]] if n in props else []
+        parents[n] = list(dict.fromkeys(ps))
+    order = topo(entities, parents)
     errors: list[str] = []
+    for n in entities:
+        if sum(1 for m in entities if m.lower() == n.lower()) > 1:
+            errors.append(f"case-insensitive name clash on {n}")
+
+    place_type = {local(a): local(b) for a, b in doc["ideas_relations"]["place"]}
+    place3 = {local(a): local(b) for a, b in doc["ideas_relations"]["place3"]}
+
+    def places(n: str) -> list[tuple[str, str, bool]]:
+        """(place 名, 型, 補ったか)。欠けた place は IDEAS placeType、なければ Thing（OWL の既定）。"""
+        p = props[n]
+        fill = place_type.get(n, "Thing")
+        out = [("place1", local(p["domain"]) if p["domain"] else fill, not p["domain"]),
+               ("place2", local(p["range"]) if p["range"] else fill, not p["range"])]
+        if n in place3:
+            out.append(("place3", place3[n], False))
+        return out
 
     def obj_var(n: str) -> str:
         return f"o_{n}"
 
     def if_var(n: str) -> str:
         return f"i_{n}"
+
+    def uf(x: str) -> str:
+        return x[:1].upper() + x[1:]
+
+    side_names: dict[str, set[str]] = {n: set(SPTS) | {"place1", "place2", "place3"} for n in entities}
+
+    def claim(obj: str, side: str) -> None:
+        if side in side_names[obj]:
+            errors.append(f"link side name {side} collides on {obj}")
+        side_names[obj].add(side)
 
     L: list[str] = []
     w = L.append
@@ -130,28 +165,23 @@ def render(src: dict, doc: dict) -> tuple[str, dict, list[str]]:
     w(f"export const DM2_BASE = {s(doc['base'])};")
     w("")
     w("// --- Shared property types: identity and display of a DM2 individual.")
-    w("export const iri = defineSharedPropertyType({")
-    w('  apiName: "iri",')
-    w('  type: "string",')
-    w('  displayName: "IRI",')
-    w('  description: "IRI that identifies this DM2 individual. Primary key.",')
-    w("});")
-    w("export const name = defineSharedPropertyType({")
-    w('  apiName: "name",')
-    w('  type: "string",')
-    w('  displayName: "Name",')
-    w('  description: "Human-readable name of this DM2 individual.",')
-    w("});")
-    w("export const description = defineSharedPropertyType({")
-    w('  apiName: "description",')
-    w('  type: "string",')
-    w('  displayName: "Description",')
-    w('  description: "Free-text description of this DM2 individual.",')
-    w("});")
+    for api, disp, desc in (
+        ("iri", "IRI", "IRI that identifies this DM2 individual. Primary key."),
+        ("name", "Name", "Human-readable name of this DM2 individual."),
+        ("description", "Description", "Free-text description of this DM2 individual."),
+    ):
+        w(f"export const {api} = defineSharedPropertyType({{")
+        w(f'  apiName: "{api}",')
+        w('  type: "string",')
+        w(f'  displayName: "{disp}",')
+        w(f"  description: {s(desc)},")
+        w("});")
     w("")
 
-    # --- Interfaces (class hierarchy).
-    w("// --- Interfaces: one per DM2 class; rdfs:subClassOf is `extends`.")
+    # --- Interfaces.
+    w("// --- Interfaces: one per DM2 class and one per association (an IDEAS tuple type).")
+    w("// rdfs:subClassOf and rdfs:subPropertyOf are both `extends`, so querying an interface")
+    w("// returns the individuals of every subclass, and the tuples of every sub-association.")
     n_extends = 0
     for n in order:
         ps = parents[n]
@@ -176,8 +206,10 @@ def render(src: dict, doc: dict) -> tuple[str, dict, list[str]]:
     w("")
 
     # --- Object types.
-    w("// --- Object types: one per DM2 class, implementing that class's interface.")
-    for n in sorted(classes):
+    w("// --- Object types: one per DM2 class and association, implementing its own interface.")
+    w("// An association's object type holds its tuples; place1/place2(/place3) are the IRIs of")
+    w("// the individuals in each place (foreign keys of the place links below).")
+    for n in entities:
         w(f"export const {obj_var(n)} = defineObject({{")
         w(f"  apiName: {s(object_api_name(n))},")
         w(f"  displayName: {s(n)},")
@@ -189,6 +221,9 @@ def render(src: dict, doc: dict) -> tuple[str, dict, list[str]]:
         w('    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },')
         w('    name: { type: "string", sharedPropertyType: name, displayName: "Name" },')
         w('    description: { type: "string", sharedPropertyType: description, displayName: "Description" },')
+        if n in props:
+            for pl, ty, _ in places(n):
+                w(f'    {pl}: {{ type: "string", displayName: {s(uf(pl))}, description: {s(f"IRI of the {ty} in {pl} of this {n} tuple.")} }},')
         w("  },")
         w("  implementsInterfaces: [")
         w("    {")
@@ -202,58 +237,104 @@ def render(src: dict, doc: dict) -> tuple[str, dict, list[str]]:
         w("});")
     w("")
 
-    # --- Associations with both places typed.
-    w("// --- Associations with both places typed (place1Type = domain, place2Type = range).")
-    w("// Interface link constraints carry the OWL domain/range (inherited by subclasses);")
-    w("// many-to-many link types connect the domain and range object types directly.")
-    n_links = 0
-    side_names: dict[str, set[str]] = {n: set(SPTS) for n in classes}
-    for p in sorted(doc["properties"], key=lambda x: x["name"]):
-        if not (p["domain"] and p["range"]):
-            continue
-        pn, d, r = p["name"], local(p["domain"]), local(p["range"])
-        inv = pn + "Inverse"
-        for obj, side in ((d, pn), (r, inv)):
-            if side in side_names[obj]:
-                errors.append(f"link side name {side} collides on {obj}")
-            side_names[obj].add(side)
-        desc = definition(pn)
-        w(f"export const c_{pn} = defineInterfaceLinkConstraint({{")
-        w(f"  apiName: {s(pn)},")
+    # --- Associations.
+    n_constraints = n_direct = n_place = n_filled = 0
+    w("// --- Associations. For each one:")
+    w("//   * place links: tuple -> the individual in each place (interface constraint + one-to-many link);")
+    w("//   * a direct link place1 -> place2 (interface constraint + many-to-many link), for traversal.")
+    w("// place1Type = domain, place2Type = range. A place the DM2 does not type is filled with the")
+    w("// association's IDEAS placeType if stated, otherwise Thing (the OWL default); see the description.")
+    for n in sorted(props):
+        pls = places(n)
+        filled = [pl for pl, _, f in pls if f]
+        n_filled += len(filled)
+        note = "" if not filled else (
+            f" [OSDK: {', '.join(filled)} not typed in DM2; "
+            f"filled with {pls[0][1] if 'place1' in filled else pls[1][1]}.]")
+        desc = definition(n) + note
+        for pl, ty, _ in pls:
+            w(f"export const c_{n}_{pl} = defineInterfaceLinkConstraint({{")
+            w(f"  apiName: {s(pl)},")
+            w(f"  from: {if_var(n)},")
+            w(f"  toOne: {if_var(ty)},")
+            w(f"  displayName: {s(uf(pl))},")
+            w(f"  description: {s(f'The {ty} in {pl} of a {n} tuple.')},")
+            w("  required: false,")
+            w("});")
+            side = f"{n}As{uf(pl)}"
+            claim(ty, side)
+            w(f"export const l_{n}_{pl} = defineLink({{")
+            w(f"  apiName: {s(n + uf(pl))},")
+            w(f"  description: {s(f'The {ty} in {pl} of a {n} tuple.')},")
+            w(f"  one: {{ object: {obj_var(ty)}, metadata: {{ apiName: {s(side)}, displayName: {s(side)} }} }},")
+            w(f'  toMany: {{ object: {obj_var(n)}, metadata: {{ apiName: "{pl}", displayName: {s(uf(pl))} }} }},')
+            w(f'  manyForeignKeyProperty: "{pl}",')
+            w("});")
+            n_constraints += 1
+            n_place += 1
+        d, r = pls[0][1], pls[1][1]
+        inv = n + "Inverse"
+        claim(d, n)
+        claim(r, inv)
+        w(f"export const c_{n} = defineInterfaceLinkConstraint({{")
+        w(f"  apiName: {s(n)},")
         w(f"  from: {if_var(d)},")
         w(f"  toMany: {if_var(r)},")
-        w(f"  displayName: {s(pn)},")
+        w(f"  displayName: {s(n)},")
         w(f"  description: {s(desc)},")
         w("  required: false,")
         w("});")
-        w(f"export const l_{pn} = defineLink({{")
-        w(f"  apiName: {s(pn)},")
+        w(f"export const l_{n} = defineLink({{")
+        w(f"  apiName: {s(n)},")
         w(f"  description: {s(desc)},")
-        w(f"  many: {{ object: {obj_var(d)}, metadata: {{ apiName: {s(pn)}, displayName: {s(pn)} }} }},")
+        w(f"  many: {{ object: {obj_var(d)}, metadata: {{ apiName: {s(n)}, displayName: {s(n)} }} }},")
         w(f"  toMany: {{ object: {obj_var(r)}, metadata: {{ apiName: {s(inv)}, displayName: {s(inv)} }} }},")
         w("});")
-        n_links += 1
+        n_constraints += 1
+        n_direct += 1
+    w("")
+
+    # --- IDEAS instance links.
+    w("// --- IDEAS powertypeInstance / typeInstance, read at instance level:")
+    w("// powertypeInstance(A, B): B is the powertype of A, so a B individual has A members.")
+    w("// typeInstance(A, B): A is an instance of B, so an A individual is a member of a B individual.")
+    n_ideas = 0
+    for rel, key, gloss in (
+        ("powertypeInstance", "powertype_instance", "{b} is the powertype of {a}; a {b} individual has {a} members."),
+        ("typeInstance", "type_instance", "{a} is an instance of {b}; a {a} individual is a member of a {b} individual."),
+    ):
+        for ai, bi in doc["ideas_relations"][key]:
+            a, b = local(ai), local(bi)
+            sa, sb = f"memberOf{uf(b)}", f"{a}Members"
+            claim(a, sa)
+            claim(b, sb)
+            w(f"export const x_{rel}_{a}_{b} = defineLink({{")
+            w(f"  apiName: {s(rel + uf(a) + uf(b))},")
+            w(f"  description: {s(f'IDEAS {rel}: ' + gloss.format(a=a, b=b))},")
+            w(f"  many: {{ object: {obj_var(a)}, metadata: {{ apiName: {s(sa)}, displayName: {s(sa)} }} }},")
+            w(f"  toMany: {{ object: {obj_var(b)}, metadata: {{ apiName: {s(sb)}, displayName: {s(sb)} }} }},")
+            w("});")
+            n_ideas += 1
 
     counts = {
-        "object_types": len(classes),
-        "interfaces": len(classes),
+        "object_types": len(entities),
+        "interfaces": len(entities),
         "interface_extends": n_extends,
-        "interface_link_constraints": n_links,
-        "link_types": n_links,
+        "interface_link_constraints": n_constraints,
+        "link_types": n_place + n_direct + n_ideas,
+        "place_links": n_place,
+        "direct_links": n_direct,
+        "ideas_links": n_ideas,
+        "filled_places": n_filled,
     }
-    gaps = {
-        "sub_property_of (no OSDK link supertype)": sum(len(p["sub_property_of"]) for p in doc["properties"]),
-        "properties without both places (no link)": sum(1 for p in doc["properties"] if not (p["domain"] and p["range"])),
-        "ideas powertypeInstance (class-to-class, TTL/JSON only)": len(doc["ideas_relations"]["powertype_instance"]),
-        "ideas typeInstance (class-to-class, TTL/JSON only)": len(doc["ideas_relations"]["type_instance"]),
-        "ideas n-ary places (TTL/JSON only)": len(doc["ideas_relations"]["place3"]) + len(doc["ideas_relations"]["place"]),
-    }
-    renamed = sorted(n for n in classes if object_api_name(n) != n)
+    expected_extends = (sum(len(c["sub_class_of"]) for c in classes.values())
+                        + sum(len(p["sub_property_of"]) for p in props.values()))
+    if n_extends != expected_extends:
+        errors.append(f"extends {n_extends} != subClassOf + subPropertyOf {expected_extends}")
+    renamed = sorted(n for n in entities if object_api_name(n) != n)
     print(f"RENAMED\t{len(renamed)}\t{' '.join(f'{n}->{object_api_name(n)}' for n in renamed)}")
     for k, v in counts.items():
         print(f"COUNT\t{k}\t{v}")
-    for k, v in gaps.items():
-        print(f"GAP\t{k}\t{v}")
     errors += [f"{k}: {counts[k]} != expected {EXPECTED[k]}" for k in EXPECTED if counts[k] != EXPECTED[k]]
     return "\n".join(L) + "\n", counts, errors
 

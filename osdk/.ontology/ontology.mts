@@ -33,7 +33,9 @@ export const description = defineSharedPropertyType({
   description: "Free-text description of this DM2 individual.",
 });
 
-// --- Interfaces: one per DM2 class; rdfs:subClassOf is `extends`.
+// --- Interfaces: one per DM2 class and one per association (an IDEAS tuple type).
+// rdfs:subClassOf and rdfs:subPropertyOf are both `extends`, so querying an interface
+// returns the individuals of every subclass, and the tuples of every sub-association.
 export const i_Thing = defineInterface({
   apiName: "ThingInterface",
   displayName: "Thing",
@@ -259,6 +261,27 @@ export const i_ArchitecturalDescriptionType = defineInterface({
   displayName: "ArchitecturalDescriptionType",
   description: "The Powertype of ArchitecturalDescription.",
   extends: i_InformationType,
+  properties: {},
+});
+export const i_TupleType = defineInterface({
+  apiName: "TupleTypeInterface",
+  displayName: "TupleType",
+  description: "The powertype of tuple that provides the stereotype for tuples of Types.",
+  extends: i_Type,
+  properties: {},
+});
+export const i_CoupleType = defineInterface({
+  apiName: "CoupleTypeInterface",
+  displayName: "CoupleType",
+  description: "A couple in which the places are taken by Types only.",
+  extends: i_TupleType,
+  properties: {},
+});
+export const i_BeforeAfterType = defineInterface({
+  apiName: "BeforeAfterTypeInterface",
+  displayName: "BeforeAfterType",
+  description: "An association between two Individual Types signifying that the temporal end of all the Individuals of one Individual Type is before the temporal start of all the Individuals of the other Individual Type.",
+  extends: i_CoupleType,
   properties: {},
 });
 export const i_Capability = defineInterface({
@@ -576,6 +599,34 @@ export const i_DomainInformationType = defineInterface({
   extends: i_InformationType,
   properties: {},
 });
+export const i_WholePartType = defineInterface({
+  apiName: "WholePartTypeInterface",
+  displayName: "WholePartType",
+  description: "A coupleType that asserts one Type (the part) has members that have a whole-part relation with a member of the other Type (whole).",
+  extends: i_CoupleType,
+  properties: {},
+});
+export const i_TemporalWholePartType = defineInterface({
+  apiName: "TemporalWholePartTypeInterface",
+  displayName: "TemporalWholePartType",
+  description: "A couple between two Individual Types where for each member of the whole set, there is a corresponding member of the part set for which a wholePart relationship exists, and conversely",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_TemporalBoundaryType = defineInterface({
+  apiName: "TemporalBoundaryTypeInterface",
+  displayName: "TemporalBoundaryType",
+  description: "The start and end times for the Individual members of a Type.",
+  extends: i_TemporalWholePartType,
+  properties: {},
+});
+export const i_EndBoundaryType = defineInterface({
+  apiName: "EndBoundaryTypeInterface",
+  displayName: "EndBoundaryType",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole taken over a Type.",
+  extends: i_TemporalBoundaryType,
+  properties: {},
+});
 export const i_FGIsourceOpen = defineInterface({
   apiName: "FGIsourceOpenInterface",
   displayName: "FGIsourceOpen",
@@ -583,11 +634,25 @@ export const i_FGIsourceOpen = defineInterface({
   extends: i_IndividualType,
   properties: {},
 });
+export const i_FGIsourceOpenPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "FGIsourceOpenPartOfSecurityAttributesGroupInterface",
+  displayName: "FGIsourceOpenPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
 export const i_FGIsourceProtected = defineInterface({
   apiName: "FGIsourceProtectedInterface",
   displayName: "FGIsourceProtected",
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   extends: i_IndividualType,
+  properties: {},
+});
+export const i_FGIsourceProtectedPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "FGIsourceProtectedPartOfSecurityAttributesGroupInterface",
+  displayName: "FGIsourceProtectedPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
   properties: {},
 });
 export const i_RealProperty = defineInterface({
@@ -961,6 +1026,13 @@ export const i_OrganizationalMeasureType = defineInterface({
   extends: i_MeasureType,
   properties: {},
 });
+export const i_OverlapType = defineInterface({
+  apiName: "OverlapTypeInterface",
+  displayName: "OverlapType",
+  description: "An overlap in which the places are taken by Types only.",
+  extends: i_WholePartType,
+  properties: {},
+});
 export const i_OwnerProducer = defineInterface({
   apiName: "OwnerProducerInterface",
   displayName: "OwnerProducer",
@@ -1178,11 +1250,25 @@ export const i_SARIdentifier = defineInterface({
   extends: i_IndividualType,
   properties: {},
 });
+export const i_SARIdentifierPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "SARIdentifierPartOfSecurityAttributesGroupInterface",
+  displayName: "SARIdentifierPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
 export const i_SCIControls = defineInterface({
   apiName: "SCIControlsInterface",
   displayName: "SCIControls",
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   extends: i_IndividualType,
+  properties: {},
+});
+export const i_SCIControlsPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "SCIControlsPartOfSecurityAttributesGroupInterface",
+  displayName: "SCIControlsPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
   properties: {},
 });
 export const i_SecurityAttributesGroup = defineInterface({
@@ -1325,6 +1411,13 @@ export const i_SpatialMeasureType = defineInterface({
   extends: i_PhysicalMeasureType,
   properties: {},
 });
+export const i_StartBoundaryType = defineInterface({
+  apiName: "StartBoundaryTypeInterface",
+  displayName: "StartBoundaryType",
+  description: "The beginning of a temporalBoundaryType.",
+  extends: i_TemporalBoundaryType,
+  properties: {},
+});
 export const i_System = defineInterface({
   apiName: "SystemInterface",
   displayName: "System",
@@ -1367,13 +1460,6 @@ export const i_TemporalMeasureType = defineInterface({
   extends: i_PhysicalMeasureType,
   properties: {},
 });
-export const i_TupleType = defineInterface({
-  apiName: "TupleTypeInterface",
-  displayName: "TupleType",
-  description: "The powertype of tuple that provides the stereotype for tuples of Types.",
-  extends: i_Type,
-  properties: {},
-});
 export const i_TypeOfExemptedSource = defineInterface({
   apiName: "TypeOfExemptedSourceInterface",
   displayName: "TypeOfExemptedSource",
@@ -1395,15 +1481,54 @@ export const i_VisionType = defineInterface({
   extends: i_IndividualTypeType,
   properties: {},
 });
-export const i_WholePartType = defineInterface({
-  apiName: "WholePartTypeInterface",
-  displayName: "WholePartType",
-  description: "A coupleType that asserts one Type (the part) has members that have a whole-part relation with a member of the other Type (whole).",
-  properties: {
-    iri: { sharedPropertyType: iri, required: true },
-    name: { sharedPropertyType: name, required: true },
-    description: { sharedPropertyType: description, required: false },
-  },
+export const i_activityConsumesResource = defineInterface({
+  apiName: "activityConsumesResourceInterface",
+  displayName: "activityConsumesResource",
+  description: "Represents that an activity consumes a resource",
+  extends: [i_BeforeAfterType, i_OverlapType],
+  properties: {},
+});
+export const i_activityMapsToCapabilityType = defineInterface({
+  apiName: "activityMapsToCapabilityTypeInterface",
+  displayName: "activityMapsToCapabilityType",
+  description: "Represents that an activity was / is / can-be/ must-be conducted under certain conditions with a spatiotemporal overlap of the activity with the condition.",
+  extends: i_OverlapType,
+  properties: {},
+});
+export const i_activityPartOfCapability = defineInterface({
+  apiName: "activityPartOfCapabilityInterface",
+  displayName: "activityPartOfCapability",
+  description: "A disposition to manifest an Activity. An Activity to be performed to achieve a desired effect under specified [performance] standards and conditions through combinations of ways and means.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_activityPartOfProjectType = defineInterface({
+  apiName: "activityPartOfProjectTypeInterface",
+  displayName: "activityPartOfProjectType",
+  description: "A wholePart relationship between a Project and an Activity (Task) that is part of the Project",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_activityPerformableUnderCondition = defineInterface({
+  apiName: "activityPerformableUnderConditionInterface",
+  displayName: "activityPerformableUnderCondition",
+  description: "Represents that an activity was / is / can-be/ must-be conducted under certain conditions with a spatiotemporal overlap of the activity with the condition.",
+  extends: i_OverlapType,
+  properties: {},
+});
+export const i_activityPerformedByPerformer = defineInterface({
+  apiName: "activityPerformedByPerformerInterface",
+  displayName: "activityPerformedByPerformer",
+  description: "An overlap between a Performer and an Activity that is non-specific as to whether:\n1. the Activity is solely performed by the Performer\n2. the Activity is performed by several Performers\n3. the Performer performs only this Activity\n4. the Performer performs other Activities",
+  extends: i_OverlapType,
+  properties: {},
+});
+export const i_activityProducesResource = defineInterface({
+  apiName: "activityProducesResourceInterface",
+  displayName: "activityProducesResource",
+  description: "Represents that an activity produces a resource",
+  extends: [i_BeforeAfterType, i_OverlapType],
+  properties: {},
 });
 export const i_tuple = defineInterface({
   apiName: "tupleInterface",
@@ -1412,8 +1537,563 @@ export const i_tuple = defineInterface({
   extends: i_Thing,
   properties: {},
 });
+export const i_associationOfInformation = defineInterface({
+  apiName: "associationOfInformationInterface",
+  displayName: "associationOfInformation",
+  description: "A relationship or association between two elements of  information.",
+  extends: i_tuple,
+  properties: {},
+});
+export const i_couple = defineInterface({
+  apiName: "coupleInterface",
+  displayName: "couple",
+  description: "An ordered relationship (tuple) between two Things, i.e., that has two place positions.",
+  extends: i_tuple,
+  properties: {},
+});
+export const i_representedBy = defineInterface({
+  apiName: "representedByInterface",
+  displayName: "representedBy",
+  description: "A couple that asserts that a Representation represents a Thing.",
+  extends: i_couple,
+  properties: {},
+});
+export const i_describedBy = defineInterface({
+  apiName: "describedByInterface",
+  displayName: "describedBy",
+  description: "A tuple that asserts that Information describes a Thing.",
+  extends: i_representedBy,
+  properties: {},
+});
+export const i_axesDescribedBy = defineInterface({
+  apiName: "axesDescribedByInterface",
+  displayName: "axesDescribedBy",
+  description: "A relationship describing the straight lines about which bodies rotate",
+  extends: i_describedBy,
+  properties: {},
+});
+export const i_beforeAfter = defineInterface({
+  apiName: "beforeAfterInterface",
+  displayName: "beforeAfter",
+  description: "A couple that represents that the temporal extent end time for the individual in place 1 is less than temporal extent start time for the individual in place 2.",
+  extends: i_couple,
+  properties: {},
+});
+export const i_superSubType = defineInterface({
+  apiName: "superSubTypeInterface",
+  displayName: "superSubType",
+  description: "An association in which one Type (the subtype) is a subset of the other Type (supertype).",
+  extends: i_couple,
+  properties: {},
+});
+export const i_propertyOfType = defineInterface({
+  apiName: "propertyOfTypeInterface",
+  displayName: "propertyOfType",
+  description: "A superSubtype that asserts an IndividualType is a subtype of a Property - i.e. it asserts all members of the Individual type \"have\" a property \n\nExamples:\n\nAll London Buses are red\nAll Porsche 911 2.2S have a mass between 900 and 960 kg\nAll atoms of merc",
+  extends: i_superSubType,
+  properties: {},
+});
+export const i_capabilityOfPerformer = defineInterface({
+  apiName: "capabilityOfPerformerInterface",
+  displayName: "capabilityOfPerformer",
+  description: "A couple that represents the capability that a performer manifests",
+  extends: i_propertyOfType,
+  properties: {},
+});
+export const i_classificationPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "classificationPartOfSecurityAttributesGroupInterface",
+  displayName: "classificationPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_classificationReasonPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "classificationReasonPartOfSecurityAttributesGroupInterface",
+  displayName: "classificationReasonPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_classifiedByPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "classifiedByPartOfSecurityAttributesGroupInterface",
+  displayName: "classifiedByPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_coordinateCenterDescribedBy = defineInterface({
+  apiName: "coordinateCenterDescribedByInterface",
+  displayName: "coordinateCenterDescribedBy",
+  description: "A relationship describing the mid point of a position reference frame",
+  extends: i_describedBy,
+  properties: {},
+});
+export const i_dateOfExemptedSourcePartOfSecurityAttributesGroup = defineInterface({
+  apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroupInterface",
+  displayName: "dateOfExemptedSourcePartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_declassDatePartOfSecurityAttributesGroup = defineInterface({
+  apiName: "declassDatePartOfSecurityAttributesGroupInterface",
+  displayName: "declassDatePartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_declassEventPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "declassEventPartOfSecurityAttributesGroupInterface",
+  displayName: "declassEventPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_declassExceptionPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "declassExceptionPartOfSecurityAttributesGroupInterface",
+  displayName: "declassExceptionPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_declassManualReviewPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "declassManualReviewPartOfSecurityAttributesGroupInterface",
+  displayName: "declassManualReviewPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_derivedFromPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "derivedFromPartOfSecurityAttributesGroupInterface",
+  displayName: "derivedFromPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_typeInstance = defineInterface({
+  apiName: "typeInstanceInterface",
+  displayName: "typeInstance",
+  description: "A Thing can be an instance of a Type - i.e. set membership. Note that IDEAS is a higher-order model, hence Types may be instances of Types.",
+  extends: i_couple,
+  properties: {},
+});
+export const i_representationSchemeInstance = defineInterface({
+  apiName: "representationSchemeInstanceInterface",
+  displayName: "representationSchemeInstance",
+  description: "A typeInstance that asserts a Representation is a member of a RepresentationScheme.",
+  extends: i_typeInstance,
+  properties: {},
+});
+export const i_descriptionSchemeInstance = defineInterface({
+  apiName: "descriptionSchemeInstanceInterface",
+  displayName: "descriptionSchemeInstance",
+  description: "A representationSchemeInstance that asserts a Description is a member of a DescriptionScheme.",
+  extends: i_representationSchemeInstance,
+  properties: {},
+});
+export const i_measureOfType = defineInterface({
+  apiName: "measureOfTypeInterface",
+  displayName: "measureOfType",
+  description: "A propertyOfType that asserts an IndividualType is a subtype of a Measure - i.e. it asserts all members of the Individual type have a property corresponding to the Measure \n\nExamples:\n\nAll Porsche 911 2.2S have a mass between 900 and 960 kg\nAll atoms of mercury have an atomic weight of 200.59 &thinsp;g·mol&minus;1",
+  extends: i_propertyOfType,
+  properties: {},
+});
+export const i_desireMeasure = defineInterface({
+  apiName: "desireMeasureInterface",
+  displayName: "desireMeasure",
+  description: "A measureOfType that relates a DesiredEffect to a MeasureOfDesire",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_desiredEffect = defineInterface({
+  apiName: "desiredEffectInterface",
+  displayName: "desiredEffect",
+  description: "A desired state of a Resource",
+  extends: i_OverlapType,
+  properties: {},
+});
+export const i_desiredEffectDirectsActivity = defineInterface({
+  apiName: "desiredEffectDirectsActivityInterface",
+  displayName: "desiredEffectDirectsActivity",
+  description: "The couple that represents how a desired effect directs an activity",
+  extends: [i_BeforeAfterType, i_OverlapType],
+  properties: {},
+});
+export const i_desiredEffectIsRealizedByProjectType = defineInterface({
+  apiName: "desiredEffectIsRealizedByProjectTypeInterface",
+  displayName: "desiredEffectIsRealizedByProjectType",
+  description: "The couple that represents how a desired effect is realized by a project type",
+  extends: [i_BeforeAfterType, i_OverlapType],
+  properties: {},
+});
+export const i_desiredEffectOfCapability = defineInterface({
+  apiName: "desiredEffectOfCapabilityInterface",
+  displayName: "desiredEffectOfCapability",
+  description: "A couple that represents the whole part relationship between a desired effect and a capability",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_disseminationControlsPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "disseminationControlsPartOfSecurityAttributesGroupInterface",
+  displayName: "disseminationControlsPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_effectMeasure = defineInterface({
+  apiName: "effectMeasureInterface",
+  displayName: "effectMeasure",
+  description: "A measureOfType that relates a DesiredEffect to a MeasureOfEffect",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_wholePart = defineInterface({
+  apiName: "wholePartInterface",
+  displayName: "wholePart",
+  description: "A couple that asserts one (part) Individual is part of another (whole) Individual.",
+  extends: i_couple,
+  properties: {},
+});
+export const i_temporalWholePart = defineInterface({
+  apiName: "temporalWholePartInterface",
+  displayName: "temporalWholePart",
+  description: "A wholePart that asserts the spatial extent of the (whole) individual is co-extensive with the spatial extent of the (part) individual for a particular period of time.",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_temporalBoundary = defineInterface({
+  apiName: "temporalBoundaryInterface",
+  displayName: "temporalBoundary",
+  description: "The start and end times for the spatio-temporal extent of an Individual",
+  extends: i_temporalWholePart,
+  properties: {},
+});
+export const i_endBoundary = defineInterface({
+  apiName: "endBoundaryInterface",
+  displayName: "endBoundary",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole.",
+  extends: i_temporalBoundary,
+  properties: {},
+});
+export const i_facilityPartOfSite = defineInterface({
+  apiName: "facilityPartOfSiteInterface",
+  displayName: "facilityPartOfSite",
+  description: "A whole part association between a Facility (part) and the Site (whole) in which it resides.",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_individualPersonRolePartOfIndividualPerformer = defineInterface({
+  apiName: "individualPersonRolePartOfIndividualPerformerInterface",
+  displayName: "individualPersonRolePartOfIndividualPerformer",
+  description: "Whole part relationship between an individual person role and an individual performer",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_individualResourceInLocation = defineInterface({
+  apiName: "individualResourceInLocationInterface",
+  displayName: "individualResourceInLocation",
+  description: "A wholePart that asserts an IndividualResourceState is in a Location",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_informationPedigree = defineInterface({
+  apiName: "informationPedigreeInterface",
+  displayName: "informationPedigree",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_describedBy,
+  properties: {},
+});
+export const i_jointAction = defineInterface({
+  apiName: "jointActionInterface",
+  displayName: "jointAction",
+  description: "Relating two parts of a joint action",
+  extends: i_BeforeAfterType,
+  properties: {},
+});
+export const i_linePartOfPlanarSurface = defineInterface({
+  apiName: "linePartOfPlanarSurfaceInterface",
+  displayName: "linePartOfPlanarSurface",
+  description: "A couple that represents the whole part relationship between Line and PlanarSurface",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_namedBy = defineInterface({
+  apiName: "namedByInterface",
+  displayName: "namedBy",
+  description: "A couple that asserts that a Name describes a Thing.",
+  extends: i_representedBy,
+  properties: {},
+});
+export const i_locationNamedByAddress = defineInterface({
+  apiName: "locationNamedByAddressInterface",
+  displayName: "locationNamedByAddress",
+  description: "A relationship that represents a location being named by an address",
+  extends: i_namedBy,
+  properties: {},
+});
+export const i_materielPartOfPerformer = defineInterface({
+  apiName: "materielPartOfPerformerInterface",
+  displayName: "materielPartOfPerformer",
+  description: "A whole-part association between a Performer (whole) and the Materiel parts of the Performer.  (A Performer can have Personnel Type, System, Service, and Organizational components.)",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_propertyOfIndividual = defineInterface({
+  apiName: "propertyOfIndividualInterface",
+  displayName: "propertyOfIndividual",
+  description: "A typeInstance that asserts an Individual is an instance of a Property - i.e. the Individual \"has\" a property \n\nExamples:\n\nA product being \"expensive\"\nA laptop weighing 2.2kg\nA car travelling between 40 and 50 km/h",
+  extends: i_typeInstance,
+  properties: {},
+});
+export const i_measureOfIndividual = defineInterface({
+  apiName: "measureOfIndividualInterface",
+  displayName: "measureOfIndividual",
+  description: "A propertyOfIndividual that asserts an Individual is an instance of a Measure - i.e. the Individual \"has\" a property corresponding to the Measure.\n\nExamples:\n\nA laptop weighing 2.2kg\nA car travelling between 40 and 50 km/h",
+  extends: i_propertyOfIndividual,
+  properties: {},
+});
+export const i_measureOfIndividualEndBoundary = defineInterface({
+  apiName: "measureOfIndividualEndBoundaryInterface",
+  displayName: "measureOfIndividualEndBoundary",
+  description: "endBoundary is a member of Measure",
+  extends: i_measureOfIndividual,
+  properties: {},
+});
+export const i_measureOfIndividualPoint = defineInterface({
+  apiName: "measureOfIndividualPointInterface",
+  displayName: "measureOfIndividualPoint",
+  description: "Point is a member of Measure",
+  extends: i_measureOfIndividual,
+  properties: {},
+});
+export const i_measureOfIndividualStartBoundary = defineInterface({
+  apiName: "measureOfIndividualStartBoundaryInterface",
+  displayName: "measureOfIndividualStartBoundary",
+  description: "startBoundary is a member of Measure",
+  extends: i_measureOfIndividual,
+  properties: {},
+});
+export const i_measureOfTypeActivity = defineInterface({
+  apiName: "measureOfTypeActivityInterface",
+  displayName: "measureOfTypeActivity",
+  description: "A measureOfType that relates an Activity to a Measure",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_measureOfTypeCondition = defineInterface({
+  apiName: "measureOfTypeConditionInterface",
+  displayName: "measureOfTypeCondition",
+  description: "Condition is a member of Measure",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_measureOfTypeEndBoundaryType = defineInterface({
+  apiName: "measureOfTypeEndBoundaryTypeInterface",
+  displayName: "measureOfTypeEndBoundaryType",
+  description: "endBoundaryType is a member of Measure",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_measureOfTypeProjectType = defineInterface({
+  apiName: "measureOfTypeProjectTypeInterface",
+  displayName: "measureOfTypeProjectType",
+  description: "ProjectType is a member of Measure",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_measureOfTypeResource = defineInterface({
+  apiName: "measureOfTypeResourceInterface",
+  displayName: "measureOfTypeResource",
+  description: "ResourceType is a member of Measure",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_measureOfTypeStartBoundaryType = defineInterface({
+  apiName: "measureOfTypeStartBoundaryTypeInterface",
+  displayName: "measureOfTypeStartBoundaryType",
+  description: "startBoundaryType is a member of Measure",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_measureOfTypeWholePartType = defineInterface({
+  apiName: "measureOfTypeWholePartTypeInterface",
+  displayName: "measureOfTypeWholePartType",
+  description: "wholePart is a member of Measure",
+  extends: i_measureOfType,
+  properties: {},
+});
+export const i_measureTypeApplicableToActivity = defineInterface({
+  apiName: "measureTypeApplicableToActivityInterface",
+  displayName: "measureTypeApplicableToActivity",
+  description: "Type instance relationship between Activity and MeasureType",
+  extends: i_typeInstance,
+  properties: {},
+});
+export const i_skillOfPersonRoleType = defineInterface({
+  apiName: "skillOfPersonRoleTypeInterface",
+  displayName: "skillOfPersonRoleType",
+  description: "A type property between a PersonRoleType and the Skills it entails",
+  extends: i_propertyOfType,
+  properties: {},
+});
+export const i_measureableSkillOfPersonRoleType = defineInterface({
+  apiName: "measureableSkillOfPersonRoleTypeInterface",
+  displayName: "measureableSkillOfPersonRoleType",
+  description: "skillPartOfPersonRoleType is a member of Measure",
+  extends: [i_measureOfType, i_skillOfPersonRoleType],
+  properties: {},
+});
+export const i_namingSchemeInstance = defineInterface({
+  apiName: "namingSchemeInstanceInterface",
+  displayName: "namingSchemeInstance",
+  description: "A representationSchemeInstance that asserts a Name is a member of a NamingScheme.",
+  extends: i_representationSchemeInstance,
+  properties: {},
+});
+export const i_nonICmarkingsPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "nonICmarkingsPartOfSecurityAttributesGroupInterface",
+  displayName: "nonICmarkingsPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_overlap = defineInterface({
+  apiName: "overlapInterface",
+  displayName: "overlap",
+  description: "A couple of wholePart couples where the part in each couple is the same.",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_ownerProducerPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "ownerProducerPartOfSecurityAttributesGroupInterface",
+  displayName: "ownerProducerPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_partiesToAnAgreement = defineInterface({
+  apiName: "partiesToAnAgreementInterface",
+  displayName: "partiesToAnAgreement",
+  description: "The two parties involved in an agreement",
+  extends: i_OverlapType,
+  properties: {},
+});
+export const i_personRoleTypePartOfPerformer = defineInterface({
+  apiName: "personRoleTypePartOfPerformerInterface",
+  displayName: "personRoleTypePartOfPerformer",
+  description: "A wholePart between a PersonRoleType and a Performer in which it performs",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_pointPartOfLine = defineInterface({
+  apiName: "pointPartOfLineInterface",
+  displayName: "pointPartOfLine",
+  description: "A couple that represents the whole part relationship between a line and a point",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_pointPartOfPlanarSurface = defineInterface({
+  apiName: "pointPartOfPlanarSurfaceInterface",
+  displayName: "pointPartOfPlanarSurface",
+  description: "A couple that represents the whole part relationship between a planar surface and a point",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_portPartOfPerformer = defineInterface({
+  apiName: "portPartOfPerformerInterface",
+  displayName: "portPartOfPerformer",
+  description: "A an association of the whole Performer to its Port that is visible and interfaces with other Performers",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_powertypeInstance = defineInterface({
+  apiName: "powertypeInstanceInterface",
+  displayName: "powertypeInstance",
+  description: "An association that between of the sets within the powerType and the powerType.  A special form of typeInstance.",
+  extends: i_typeInstance,
+  properties: {},
+});
+export const i_regionOfCountryPartOfCountry = defineInterface({
+  apiName: "regionOfCountryPartOfCountryInterface",
+  displayName: "regionOfCountryPartOfCountry",
+  description: "A couple that represents the whole part relationship between a country and a region within it",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_releasableToPartOfSecurityAttributesGroup = defineInterface({
+  apiName: "releasableToPartOfSecurityAttributesGroupInterface",
+  displayName: "releasableToPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_resourceInLocationType = defineInterface({
+  apiName: "resourceInLocationTypeInterface",
+  displayName: "resourceInLocationType",
+  description: "The relationship that describes the location of a performer or type of performer",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_ruleConstrainsActivity = defineInterface({
+  apiName: "ruleConstrainsActivityInterface",
+  displayName: "ruleConstrainsActivity",
+  description: "An overlap between a Rule and the Activities it allows",
+  extends: i_superSubType,
+  properties: {},
+});
+export const i_rulePartOfMeasureType = defineInterface({
+  apiName: "rulePartOfMeasureTypeInterface",
+  displayName: "rulePartOfMeasureType",
+  description: "A couple that represents the whole part relationship between types of measures and rules",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_serviceEnablesAccessToResource = defineInterface({
+  apiName: "serviceEnablesAccessToResourceInterface",
+  displayName: "serviceEnablesAccessToResource",
+  description: "An overlap between the Service (i.e., mechanism) and the Resources (i.e., capabilities) to which it provides access.",
+  extends: i_OverlapType,
+  properties: {},
+});
+export const i_servicePortDescribedBy = defineInterface({
+  apiName: "servicePortDescribedByInterface",
+  displayName: "servicePortDescribedBy",
+  description: "A tuple that asserts that Information describes a Thing.",
+  extends: i_describedBy,
+  properties: {},
+});
+export const i_sitePartOfInstallation = defineInterface({
+  apiName: "sitePartOfInstallationInterface",
+  displayName: "sitePartOfInstallation",
+  description: "A whole-part association representing that a Site (the part) is spatio-temporally contained within an Installation (the whole).",
+  extends: i_wholePart,
+  properties: {},
+});
+export const i_startBoundary = defineInterface({
+  apiName: "startBoundaryInterface",
+  displayName: "startBoundary",
+  description: "The beginning of a temporalBoundary.",
+  extends: i_temporalBoundary,
+  properties: {},
+});
+export const i_typeOfExemptedSourcePartOfSecurityAttributesGroup = defineInterface({
+  apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroupInterface",
+  displayName: "typeOfExemptedSourcePartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  extends: i_WholePartType,
+  properties: {},
+});
+export const i_visionIsRealizedByDesiredEffect = defineInterface({
+  apiName: "visionIsRealizedByDesiredEffectInterface",
+  displayName: "visionIsRealizedByDesiredEffect",
+  description: "The relationship that exists between a vision and the specific desired effect that realised it",
+  extends: i_OverlapType,
+  properties: {},
+});
 
-// --- Object types: one per DM2 class, implementing that class's interface.
+// --- Object types: one per DM2 class and association, implementing its own interface.
+// An association's object type holds its tuples; place1/place2(/place3) are the IRIs of
+// the individuals in each place (foreign keys of the place links below).
 export const o_Activity = defineObject({
   apiName: "Activity",
   displayName: "Activity",
@@ -1636,6 +2316,31 @@ export const o_ArchitecturalDescriptionType = defineObject({
   implementsInterfaces: [
     {
       implements: i_ArchitecturalDescriptionType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_BeforeAfterType = defineObject({
+  apiName: "BeforeAfterType",
+  displayName: "BeforeAfterType",
+  pluralDisplayName: "BeforeAfterType",
+  description: "An association between two Individual Types signifying that the temporal end of all the Individuals of one Individual Type is before the temporal start of all the Individuals of the other Individual Type.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the IndividualType in place1 of this BeforeAfterType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualType in place2 of this BeforeAfterType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_BeforeAfterType,
       propertyMapping: [
         { interfaceProperty: "iri", mapsTo: "iri" },
         { interfaceProperty: "name", mapsTo: "name" },
@@ -1958,6 +2663,31 @@ export const o_CountryTypeType = defineObject({
   implementsInterfaces: [
     {
       implements: i_CountryTypeType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_CoupleType = defineObject({
+  apiName: "CoupleType",
+  displayName: "CoupleType",
+  pluralDisplayName: "CoupleType",
+  description: "A couple in which the places are taken by Types only.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Type in place1 of this CoupleType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Type in place2 of this CoupleType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_CoupleType,
       propertyMapping: [
         { interfaceProperty: "iri", mapsTo: "iri" },
         { interfaceProperty: "name", mapsTo: "name" },
@@ -2311,6 +3041,31 @@ export const o_EllipticalAreaTypeType = defineObject({
     },
   ],
 });
+export const o_EndBoundaryType = defineObject({
+  apiName: "EndBoundaryType",
+  displayName: "EndBoundaryType",
+  pluralDisplayName: "EndBoundaryType",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole taken over a Type.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this EndBoundaryType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this EndBoundaryType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_EndBoundaryType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 export const o_FGIsourceOpen = defineObject({
   apiName: "FGIsourceOpen",
   displayName: "FGIsourceOpen",
@@ -2334,6 +3089,31 @@ export const o_FGIsourceOpen = defineObject({
     },
   ],
 });
+export const o_FGIsourceOpenPartOfSecurityAttributesGroup = defineObject({
+  apiName: "FGIsourceOpenPartOfSecurityAttributesGroup",
+  displayName: "FGIsourceOpenPartOfSecurityAttributesGroup",
+  pluralDisplayName: "FGIsourceOpenPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this FGIsourceOpenPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the FGIsourceOpen in place2 of this FGIsourceOpenPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_FGIsourceOpenPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 export const o_FGIsourceProtected = defineObject({
   apiName: "FGIsourceProtected",
   displayName: "FGIsourceProtected",
@@ -2349,6 +3129,31 @@ export const o_FGIsourceProtected = defineObject({
   implementsInterfaces: [
     {
       implements: i_FGIsourceProtected,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_FGIsourceProtectedPartOfSecurityAttributesGroup = defineObject({
+  apiName: "FGIsourceProtectedPartOfSecurityAttributesGroup",
+  displayName: "FGIsourceProtectedPartOfSecurityAttributesGroup",
+  pluralDisplayName: "FGIsourceProtectedPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this FGIsourceProtectedPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the FGIsourceProtected in place2 of this FGIsourceProtectedPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_FGIsourceProtectedPartOfSecurityAttributesGroup,
       propertyMapping: [
         { interfaceProperty: "iri", mapsTo: "iri" },
         { interfaceProperty: "name", mapsTo: "name" },
@@ -3691,6 +4496,31 @@ export const o_OrganizationalMeasureType = defineObject({
     },
   ],
 });
+export const o_OverlapType = defineObject({
+  apiName: "OverlapType",
+  displayName: "OverlapType",
+  pluralDisplayName: "OverlapType",
+  description: "An overlap in which the places are taken by Types only.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this OverlapType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualType in place2 of this OverlapType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_OverlapType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 export const o_OwnerProducer = defineObject({
   apiName: "OwnerProducer",
   displayName: "OwnerProducer",
@@ -4864,6 +5694,31 @@ export const o_SARIdentifier = defineObject({
     },
   ],
 });
+export const o_SARIdentifierPartOfSecurityAttributesGroup = defineObject({
+  apiName: "SARIdentifierPartOfSecurityAttributesGroup",
+  displayName: "SARIdentifierPartOfSecurityAttributesGroup",
+  pluralDisplayName: "SARIdentifierPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this SARIdentifierPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the SARIdentifier in place2 of this SARIdentifierPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_SARIdentifierPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 export const o_SCIControls = defineObject({
   apiName: "SCIControls",
   displayName: "SCIControls",
@@ -4879,6 +5734,31 @@ export const o_SCIControls = defineObject({
   implementsInterfaces: [
     {
       implements: i_SCIControls,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_SCIControlsPartOfSecurityAttributesGroup = defineObject({
+  apiName: "SCIControlsPartOfSecurityAttributesGroup",
+  displayName: "SCIControlsPartOfSecurityAttributesGroup",
+  pluralDisplayName: "SCIControlsPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this SCIControlsPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the SCIControls in place2 of this SCIControlsPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_SCIControlsPartOfSecurityAttributesGroup,
       propertyMapping: [
         { interfaceProperty: "iri", mapsTo: "iri" },
         { interfaceProperty: "name", mapsTo: "name" },
@@ -5531,6 +6411,31 @@ export const o_StandardType = defineObject({
     },
   ],
 });
+export const o_StartBoundaryType = defineObject({
+  apiName: "StartBoundaryType",
+  displayName: "StartBoundaryType",
+  pluralDisplayName: "StartBoundaryType",
+  description: "The beginning of a temporalBoundaryType.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this StartBoundaryType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this StartBoundaryType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_StartBoundaryType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 export const o_Surface = defineObject({
   apiName: "Surface",
   displayName: "Surface",
@@ -5692,6 +6597,31 @@ export const o_TechnicalStandardType = defineObject({
     },
   ],
 });
+export const o_TemporalBoundaryType = defineObject({
+  apiName: "TemporalBoundaryType",
+  displayName: "TemporalBoundaryType",
+  pluralDisplayName: "TemporalBoundaryType",
+  description: "The start and end times for the Individual members of a Type.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this TemporalBoundaryType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this TemporalBoundaryType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_TemporalBoundaryType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 export const o_TemporalMeasure = defineObject({
   apiName: "TemporalMeasure",
   displayName: "TemporalMeasure",
@@ -5738,6 +6668,31 @@ export const o_TemporalMeasureType = defineObject({
     },
   ],
 });
+export const o_TemporalWholePartType = defineObject({
+  apiName: "TemporalWholePartType",
+  displayName: "TemporalWholePartType",
+  pluralDisplayName: "TemporalWholePartType",
+  description: "A couple between two Individual Types where for each member of the whole set, there is a corresponding member of the part set for which a wholePart relationship exists, and conversely",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this TemporalWholePartType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this TemporalWholePartType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_TemporalWholePartType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 export const o_Thing = defineObject({
   apiName: "Thing",
   displayName: "Thing",
@@ -5772,6 +6727,8 @@ export const o_TupleType = defineObject({
     iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
     name: { type: "string", sharedPropertyType: name, displayName: "Name" },
     description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Type in place1 of this TupleType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Type in place2 of this TupleType tuple." },
   },
   implementsInterfaces: [
     {
@@ -5887,10 +6844,2063 @@ export const o_WholePartType = defineObject({
     iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
     name: { type: "string", sharedPropertyType: name, displayName: "Name" },
     description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the IndividualType in place1 of this WholePartType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualType in place2 of this WholePartType tuple." },
   },
   implementsInterfaces: [
     {
       implements: i_WholePartType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_activityConsumesResource = defineObject({
+  apiName: "activityConsumesResource",
+  displayName: "activityConsumesResource",
+  pluralDisplayName: "activityConsumesResource",
+  description: "Represents that an activity consumes a resource",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Activity in place1 of this activityConsumesResource tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this activityConsumesResource tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_activityConsumesResource,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_activityMapsToCapabilityType = defineObject({
+  apiName: "activityMapsToCapabilityType",
+  displayName: "activityMapsToCapabilityType",
+  pluralDisplayName: "activityMapsToCapabilityType",
+  description: "Represents that an activity was / is / can-be/ must-be conducted under certain conditions with a spatiotemporal overlap of the activity with the condition.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Activity in place1 of this activityMapsToCapabilityType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the CapabilityType in place2 of this activityMapsToCapabilityType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_activityMapsToCapabilityType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_activityPartOfCapability = defineObject({
+  apiName: "activityPartOfCapability",
+  displayName: "activityPartOfCapability",
+  pluralDisplayName: "activityPartOfCapability",
+  description: "A disposition to manifest an Activity. An Activity to be performed to achieve a desired effect under specified [performance] standards and conditions through combinations of ways and means.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Capability in place1 of this activityPartOfCapability tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Activity in place2 of this activityPartOfCapability tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_activityPartOfCapability,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_activityPartOfProjectType = defineObject({
+  apiName: "activityPartOfProjectType",
+  displayName: "activityPartOfProjectType",
+  pluralDisplayName: "activityPartOfProjectType",
+  description: "A wholePart relationship between a Project and an Activity (Task) that is part of the Project",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the ProjectType in place1 of this activityPartOfProjectType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Activity in place2 of this activityPartOfProjectType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_activityPartOfProjectType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_activityPerformableUnderCondition = defineObject({
+  apiName: "activityPerformableUnderCondition",
+  displayName: "activityPerformableUnderCondition",
+  pluralDisplayName: "activityPerformableUnderCondition",
+  description: "Represents that an activity was / is / can-be/ must-be conducted under certain conditions with a spatiotemporal overlap of the activity with the condition.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Activity in place1 of this activityPerformableUnderCondition tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Condition in place2 of this activityPerformableUnderCondition tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_activityPerformableUnderCondition,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_activityPerformedByPerformer = defineObject({
+  apiName: "activityPerformedByPerformer",
+  displayName: "activityPerformedByPerformer",
+  pluralDisplayName: "activityPerformedByPerformer",
+  description: "An overlap between a Performer and an Activity that is non-specific as to whether:\n1. the Activity is solely performed by the Performer\n2. the Activity is performed by several Performers\n3. the Performer performs only this Activity\n4. the Performer performs other Activities",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Performer in place1 of this activityPerformedByPerformer tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Activity in place2 of this activityPerformedByPerformer tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_activityPerformedByPerformer,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_activityProducesResource = defineObject({
+  apiName: "activityProducesResource",
+  displayName: "activityProducesResource",
+  pluralDisplayName: "activityProducesResource",
+  description: "Represents that an activity produces a resource",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Activity in place1 of this activityProducesResource tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this activityProducesResource tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_activityProducesResource,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_associationOfInformation = defineObject({
+  apiName: "associationOfInformation",
+  displayName: "associationOfInformation",
+  pluralDisplayName: "associationOfInformation",
+  description: "A relationship or association between two elements of  information.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the InformationType in place1 of this associationOfInformation tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the InformationType in place2 of this associationOfInformation tuple." },
+    place3: { type: "string", displayName: "Place3", description: "IRI of the InformationType in place3 of this associationOfInformation tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_associationOfInformation,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_axesDescribedBy = defineObject({
+  apiName: "axesDescribedBy",
+  displayName: "axesDescribedBy",
+  pluralDisplayName: "axesDescribedBy",
+  description: "A relationship describing the straight lines about which bodies rotate",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Line in place1 of this axesDescribedBy tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the PositionReferenceFrame in place2 of this axesDescribedBy tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_axesDescribedBy,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_beforeAfter = defineObject({
+  apiName: "beforeAfter",
+  displayName: "beforeAfter",
+  pluralDisplayName: "beforeAfter",
+  description: "A couple that represents that the temporal extent end time for the individual in place 1 is less than temporal extent start time for the individual in place 2.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Individual in place1 of this beforeAfter tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Individual in place2 of this beforeAfter tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_beforeAfter,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_capabilityOfPerformer = defineObject({
+  apiName: "capabilityOfPerformer",
+  displayName: "capabilityOfPerformer",
+  pluralDisplayName: "capabilityOfPerformer",
+  description: "A couple that represents the capability that a performer manifests",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Capability in place1 of this capabilityOfPerformer tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Performer in place2 of this capabilityOfPerformer tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_capabilityOfPerformer,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_classificationPartOfSecurityAttributesGroup = defineObject({
+  apiName: "classificationPartOfSecurityAttributesGroup",
+  displayName: "classificationPartOfSecurityAttributesGroup",
+  pluralDisplayName: "classificationPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this classificationPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Classification in place2 of this classificationPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_classificationPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_classificationReasonPartOfSecurityAttributesGroup = defineObject({
+  apiName: "classificationReasonPartOfSecurityAttributesGroup",
+  displayName: "classificationReasonPartOfSecurityAttributesGroup",
+  pluralDisplayName: "classificationReasonPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this classificationReasonPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the ClassificationReason in place2 of this classificationReasonPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_classificationReasonPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_classifiedByPartOfSecurityAttributesGroup = defineObject({
+  apiName: "classifiedByPartOfSecurityAttributesGroup",
+  displayName: "classifiedByPartOfSecurityAttributesGroup",
+  pluralDisplayName: "classifiedByPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this classifiedByPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the ClassifiedBy in place2 of this classifiedByPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_classifiedByPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_coordinateCenterDescribedBy = defineObject({
+  apiName: "coordinateCenterDescribedBy",
+  displayName: "coordinateCenterDescribedBy",
+  pluralDisplayName: "coordinateCenterDescribedBy",
+  description: "A relationship describing the mid point of a position reference frame",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Point in place1 of this coordinateCenterDescribedBy tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the PositionReferenceFrame in place2 of this coordinateCenterDescribedBy tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_coordinateCenterDescribedBy,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_couple = defineObject({
+  apiName: "couple",
+  displayName: "couple",
+  pluralDisplayName: "couple",
+  description: "An ordered relationship (tuple) between two Things, i.e., that has two place positions.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this couple tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this couple tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_couple,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_dateOfExemptedSourcePartOfSecurityAttributesGroup = defineObject({
+  apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroup",
+  displayName: "dateOfExemptedSourcePartOfSecurityAttributesGroup",
+  pluralDisplayName: "dateOfExemptedSourcePartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this dateOfExemptedSourcePartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the DateOfExemptedSource in place2 of this dateOfExemptedSourcePartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_dateOfExemptedSourcePartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_declassDatePartOfSecurityAttributesGroup = defineObject({
+  apiName: "declassDatePartOfSecurityAttributesGroup",
+  displayName: "declassDatePartOfSecurityAttributesGroup",
+  pluralDisplayName: "declassDatePartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this declassDatePartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the DeclassDate in place2 of this declassDatePartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_declassDatePartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_declassEventPartOfSecurityAttributesGroup = defineObject({
+  apiName: "declassEventPartOfSecurityAttributesGroup",
+  displayName: "declassEventPartOfSecurityAttributesGroup",
+  pluralDisplayName: "declassEventPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this declassEventPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the DeclassEvent in place2 of this declassEventPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_declassEventPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_declassExceptionPartOfSecurityAttributesGroup = defineObject({
+  apiName: "declassExceptionPartOfSecurityAttributesGroup",
+  displayName: "declassExceptionPartOfSecurityAttributesGroup",
+  pluralDisplayName: "declassExceptionPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this declassExceptionPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the DeclassException in place2 of this declassExceptionPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_declassExceptionPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_declassManualReviewPartOfSecurityAttributesGroup = defineObject({
+  apiName: "declassManualReviewPartOfSecurityAttributesGroup",
+  displayName: "declassManualReviewPartOfSecurityAttributesGroup",
+  pluralDisplayName: "declassManualReviewPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this declassManualReviewPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the DeclassManualReview in place2 of this declassManualReviewPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_declassManualReviewPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_derivedFromPartOfSecurityAttributesGroup = defineObject({
+  apiName: "derivedFromPartOfSecurityAttributesGroup",
+  displayName: "derivedFromPartOfSecurityAttributesGroup",
+  pluralDisplayName: "derivedFromPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this derivedFromPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the DerivedFrom in place2 of this derivedFromPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_derivedFromPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_describedBy = defineObject({
+  apiName: "describedBy",
+  displayName: "describedBy",
+  pluralDisplayName: "describedBy",
+  description: "A tuple that asserts that Information describes a Thing.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this describedBy tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Information in place2 of this describedBy tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_describedBy,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_descriptionSchemeInstance = defineObject({
+  apiName: "descriptionSchemeInstance",
+  displayName: "descriptionSchemeInstance",
+  pluralDisplayName: "descriptionSchemeInstance",
+  description: "A representationSchemeInstance that asserts a Description is a member of a DescriptionScheme.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the DescriptionScheme in place1 of this descriptionSchemeInstance tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Information in place2 of this descriptionSchemeInstance tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_descriptionSchemeInstance,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_desireMeasure = defineObject({
+  apiName: "desireMeasure",
+  displayName: "desireMeasure",
+  pluralDisplayName: "desireMeasure",
+  description: "A measureOfType that relates a DesiredEffect to a MeasureOfDesire",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the MeasureOfDesire in place1 of this desireMeasure tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this desireMeasure tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_desireMeasure,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_desiredEffect = defineObject({
+  apiName: "desiredEffect",
+  displayName: "desiredEffect",
+  pluralDisplayName: "desiredEffect",
+  description: "A desired state of a Resource",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Resource in place1 of this desiredEffect tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Performer in place2 of this desiredEffect tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_desiredEffect,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_desiredEffectDirectsActivity = defineObject({
+  apiName: "desiredEffectDirectsActivity",
+  displayName: "desiredEffectDirectsActivity",
+  pluralDisplayName: "desiredEffectDirectsActivity",
+  description: "The couple that represents how a desired effect directs an activity",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Resource in place1 of this desiredEffectDirectsActivity tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Activity in place2 of this desiredEffectDirectsActivity tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_desiredEffectDirectsActivity,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_desiredEffectIsRealizedByProjectType = defineObject({
+  apiName: "desiredEffectIsRealizedByProjectType",
+  displayName: "desiredEffectIsRealizedByProjectType",
+  pluralDisplayName: "desiredEffectIsRealizedByProjectType",
+  description: "The couple that represents how a desired effect is realized by a project type",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the ProjectType in place1 of this desiredEffectIsRealizedByProjectType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this desiredEffectIsRealizedByProjectType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_desiredEffectIsRealizedByProjectType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_desiredEffectOfCapability = defineObject({
+  apiName: "desiredEffectOfCapability",
+  displayName: "desiredEffectOfCapability",
+  pluralDisplayName: "desiredEffectOfCapability",
+  description: "A couple that represents the whole part relationship between a desired effect and a capability",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Capability in place1 of this desiredEffectOfCapability tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this desiredEffectOfCapability tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_desiredEffectOfCapability,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_disseminationControlsPartOfSecurityAttributesGroup = defineObject({
+  apiName: "disseminationControlsPartOfSecurityAttributesGroup",
+  displayName: "disseminationControlsPartOfSecurityAttributesGroup",
+  pluralDisplayName: "disseminationControlsPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this disseminationControlsPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the DisseminationControls in place2 of this disseminationControlsPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_disseminationControlsPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_effectMeasure = defineObject({
+  apiName: "effectMeasure",
+  displayName: "effectMeasure",
+  pluralDisplayName: "effectMeasure",
+  description: "A measureOfType that relates a DesiredEffect to a MeasureOfEffect",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the MeasureOfEffect in place1 of this effectMeasure tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this effectMeasure tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_effectMeasure,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_endBoundary = defineObject({
+  apiName: "endBoundary",
+  displayName: "endBoundary",
+  pluralDisplayName: "endBoundary",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this endBoundary tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this endBoundary tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_endBoundary,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_facilityPartOfSite = defineObject({
+  apiName: "facilityPartOfSite",
+  displayName: "facilityPartOfSite",
+  pluralDisplayName: "facilityPartOfSite",
+  description: "A whole part association between a Facility (part) and the Site (whole) in which it resides.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Site in place1 of this facilityPartOfSite tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Facility in place2 of this facilityPartOfSite tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_facilityPartOfSite,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_individualPersonRolePartOfIndividualPerformer = defineObject({
+  apiName: "individualPersonRolePartOfIndividualPerformer",
+  displayName: "individualPersonRolePartOfIndividualPerformer",
+  pluralDisplayName: "individualPersonRolePartOfIndividualPerformer",
+  description: "Whole part relationship between an individual person role and an individual performer",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the IndividualPerformer in place1 of this individualPersonRolePartOfIndividualPerformer tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualPersonRole in place2 of this individualPersonRolePartOfIndividualPerformer tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_individualPersonRolePartOfIndividualPerformer,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_individualResourceInLocation = defineObject({
+  apiName: "individualResourceInLocation",
+  displayName: "individualResourceInLocation",
+  pluralDisplayName: "individualResourceInLocation",
+  description: "A wholePart that asserts an IndividualResourceState is in a Location",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Location in place1 of this individualResourceInLocation tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualResource in place2 of this individualResourceInLocation tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_individualResourceInLocation,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_informationPedigree = defineObject({
+  apiName: "informationPedigree",
+  displayName: "informationPedigree",
+  pluralDisplayName: "informationPedigree",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this informationPedigree tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the PedigreeInformation in place2 of this informationPedigree tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_informationPedigree,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_jointAction = defineObject({
+  apiName: "jointAction",
+  displayName: "jointAction",
+  pluralDisplayName: "jointAction",
+  description: "Relating two parts of a joint action",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Activity in place1 of this jointAction tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Activity in place2 of this jointAction tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_jointAction,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_linePartOfPlanarSurface = defineObject({
+  apiName: "linePartOfPlanarSurface",
+  displayName: "linePartOfPlanarSurface",
+  pluralDisplayName: "linePartOfPlanarSurface",
+  description: "A couple that represents the whole part relationship between Line and PlanarSurface",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the PlanarSurface in place1 of this linePartOfPlanarSurface tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Line in place2 of this linePartOfPlanarSurface tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_linePartOfPlanarSurface,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_locationNamedByAddress = defineObject({
+  apiName: "locationNamedByAddress",
+  displayName: "locationNamedByAddress",
+  pluralDisplayName: "locationNamedByAddress",
+  description: "A relationship that represents a location being named by an address",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Location in place1 of this locationNamedByAddress tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Address in place2 of this locationNamedByAddress tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_locationNamedByAddress,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_materielPartOfPerformer = defineObject({
+  apiName: "materielPartOfPerformer",
+  displayName: "materielPartOfPerformer",
+  pluralDisplayName: "materielPartOfPerformer",
+  description: "A whole-part association between a Performer (whole) and the Materiel parts of the Performer.  (A Performer can have Personnel Type, System, Service, and Organizational components.)",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Performer in place1 of this materielPartOfPerformer tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Materiel in place2 of this materielPartOfPerformer tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_materielPartOfPerformer,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfIndividual = defineObject({
+  apiName: "measureOfIndividual",
+  displayName: "measureOfIndividual",
+  pluralDisplayName: "measureOfIndividual",
+  description: "A propertyOfIndividual that asserts an Individual is an instance of a Measure - i.e. the Individual \"has\" a property corresponding to the Measure.\n\nExamples:\n\nA laptop weighing 2.2kg\nA car travelling between 40 and 50 km/h",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfIndividual tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this measureOfIndividual tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfIndividual,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfIndividualEndBoundary = defineObject({
+  apiName: "measureOfIndividualEndBoundary",
+  displayName: "measureOfIndividualEndBoundary",
+  pluralDisplayName: "measureOfIndividualEndBoundary",
+  description: "endBoundary is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfIndividualEndBoundary tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Individual in place2 of this measureOfIndividualEndBoundary tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfIndividualEndBoundary,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfIndividualPoint = defineObject({
+  apiName: "measureOfIndividualPoint",
+  displayName: "measureOfIndividualPoint",
+  pluralDisplayName: "measureOfIndividualPoint",
+  description: "Point is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Point in place1 of this measureOfIndividualPoint tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Measure in place2 of this measureOfIndividualPoint tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfIndividualPoint,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfIndividualStartBoundary = defineObject({
+  apiName: "measureOfIndividualStartBoundary",
+  displayName: "measureOfIndividualStartBoundary",
+  pluralDisplayName: "measureOfIndividualStartBoundary",
+  description: "startBoundary is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfIndividualStartBoundary tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Individual in place2 of this measureOfIndividualStartBoundary tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfIndividualStartBoundary,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfType = defineObject({
+  apiName: "measureOfType",
+  displayName: "measureOfType",
+  pluralDisplayName: "measureOfType",
+  description: "A propertyOfType that asserts an IndividualType is a subtype of a Measure - i.e. it asserts all members of the Individual type have a property corresponding to the Measure \n\nExamples:\n\nAll Porsche 911 2.2S have a mass between 900 and 960 kg\nAll atoms of mercury have an atomic weight of 200.59 &thinsp;g·mol&minus;1",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this measureOfType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfTypeActivity = defineObject({
+  apiName: "measureOfTypeActivity",
+  displayName: "measureOfTypeActivity",
+  pluralDisplayName: "measureOfTypeActivity",
+  description: "A measureOfType that relates an Activity to a Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfTypeActivity tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Activity in place2 of this measureOfTypeActivity tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfTypeActivity,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfTypeCondition = defineObject({
+  apiName: "measureOfTypeCondition",
+  displayName: "measureOfTypeCondition",
+  pluralDisplayName: "measureOfTypeCondition",
+  description: "Condition is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfTypeCondition tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Condition in place2 of this measureOfTypeCondition tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfTypeCondition,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfTypeEndBoundaryType = defineObject({
+  apiName: "measureOfTypeEndBoundaryType",
+  displayName: "measureOfTypeEndBoundaryType",
+  pluralDisplayName: "measureOfTypeEndBoundaryType",
+  description: "endBoundaryType is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfTypeEndBoundaryType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualType in place2 of this measureOfTypeEndBoundaryType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfTypeEndBoundaryType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfTypeProjectType = defineObject({
+  apiName: "measureOfTypeProjectType",
+  displayName: "measureOfTypeProjectType",
+  pluralDisplayName: "measureOfTypeProjectType",
+  description: "ProjectType is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfTypeProjectType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the ProjectType in place2 of this measureOfTypeProjectType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfTypeProjectType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfTypeResource = defineObject({
+  apiName: "measureOfTypeResource",
+  displayName: "measureOfTypeResource",
+  pluralDisplayName: "measureOfTypeResource",
+  description: "ResourceType is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfTypeResource tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this measureOfTypeResource tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfTypeResource,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfTypeStartBoundaryType = defineObject({
+  apiName: "measureOfTypeStartBoundaryType",
+  displayName: "measureOfTypeStartBoundaryType",
+  pluralDisplayName: "measureOfTypeStartBoundaryType",
+  description: "startBoundaryType is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfTypeStartBoundaryType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualType in place2 of this measureOfTypeStartBoundaryType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfTypeStartBoundaryType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureOfTypeWholePartType = defineObject({
+  apiName: "measureOfTypeWholePartType",
+  displayName: "measureOfTypeWholePartType",
+  pluralDisplayName: "measureOfTypeWholePartType",
+  description: "wholePart is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Measure in place1 of this measureOfTypeWholePartType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the WholePartType in place2 of this measureOfTypeWholePartType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureOfTypeWholePartType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureTypeApplicableToActivity = defineObject({
+  apiName: "measureTypeApplicableToActivity",
+  displayName: "measureTypeApplicableToActivity",
+  pluralDisplayName: "measureTypeApplicableToActivity",
+  description: "Type instance relationship between Activity and MeasureType",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the MeasureType in place1 of this measureTypeApplicableToActivity tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Activity in place2 of this measureTypeApplicableToActivity tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureTypeApplicableToActivity,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_measureableSkillOfPersonRoleType = defineObject({
+  apiName: "measureableSkillOfPersonRoleType",
+  displayName: "measureableSkillOfPersonRoleType",
+  pluralDisplayName: "measureableSkillOfPersonRoleType",
+  description: "skillPartOfPersonRoleType is a member of Measure",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the MeasureableSkill in place1 of this measureableSkillOfPersonRoleType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this measureableSkillOfPersonRoleType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_measureableSkillOfPersonRoleType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_namedBy = defineObject({
+  apiName: "namedBy",
+  displayName: "namedBy",
+  pluralDisplayName: "namedBy",
+  description: "A couple that asserts that a Name describes a Thing.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this namedBy tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Name in place2 of this namedBy tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_namedBy,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_namingSchemeInstance = defineObject({
+  apiName: "namingSchemeInstance",
+  displayName: "namingSchemeInstance",
+  pluralDisplayName: "namingSchemeInstance",
+  description: "A representationSchemeInstance that asserts a Name is a member of a NamingScheme.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the NamingScheme in place1 of this namingSchemeInstance tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Name in place2 of this namingSchemeInstance tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_namingSchemeInstance,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_nonICmarkingsPartOfSecurityAttributesGroup = defineObject({
+  apiName: "nonICmarkingsPartOfSecurityAttributesGroup",
+  displayName: "nonICmarkingsPartOfSecurityAttributesGroup",
+  pluralDisplayName: "nonICmarkingsPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this nonICmarkingsPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the NonICmarkings in place2 of this nonICmarkingsPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_nonICmarkingsPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_overlap = defineObject({
+  apiName: "overlap",
+  displayName: "overlap",
+  pluralDisplayName: "overlap",
+  description: "A couple of wholePart couples where the part in each couple is the same.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this overlap tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Individual in place2 of this overlap tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_overlap,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_ownerProducerPartOfSecurityAttributesGroup = defineObject({
+  apiName: "ownerProducerPartOfSecurityAttributesGroup",
+  displayName: "ownerProducerPartOfSecurityAttributesGroup",
+  pluralDisplayName: "ownerProducerPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this ownerProducerPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the OwnerProducer in place2 of this ownerProducerPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_ownerProducerPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_partiesToAnAgreement = defineObject({
+  apiName: "partiesToAnAgreement",
+  displayName: "partiesToAnAgreement",
+  pluralDisplayName: "partiesToAnAgreement",
+  description: "The two parties involved in an agreement",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Performer in place1 of this partiesToAnAgreement tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Agreement in place2 of this partiesToAnAgreement tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_partiesToAnAgreement,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_personRoleTypePartOfPerformer = defineObject({
+  apiName: "personRoleTypePartOfPerformer",
+  displayName: "personRoleTypePartOfPerformer",
+  pluralDisplayName: "personRoleTypePartOfPerformer",
+  description: "A wholePart between a PersonRoleType and a Performer in which it performs",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Performer in place1 of this personRoleTypePartOfPerformer tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the PersonRoleType in place2 of this personRoleTypePartOfPerformer tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_personRoleTypePartOfPerformer,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_pointPartOfLine = defineObject({
+  apiName: "pointPartOfLine",
+  displayName: "pointPartOfLine",
+  pluralDisplayName: "pointPartOfLine",
+  description: "A couple that represents the whole part relationship between a line and a point",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Line in place1 of this pointPartOfLine tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Point in place2 of this pointPartOfLine tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_pointPartOfLine,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_pointPartOfPlanarSurface = defineObject({
+  apiName: "pointPartOfPlanarSurface",
+  displayName: "pointPartOfPlanarSurface",
+  pluralDisplayName: "pointPartOfPlanarSurface",
+  description: "A couple that represents the whole part relationship between a planar surface and a point",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the PlanarSurface in place1 of this pointPartOfPlanarSurface tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Point in place2 of this pointPartOfPlanarSurface tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_pointPartOfPlanarSurface,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_portPartOfPerformer = defineObject({
+  apiName: "portPartOfPerformer",
+  displayName: "portPartOfPerformer",
+  pluralDisplayName: "portPartOfPerformer",
+  description: "A an association of the whole Performer to its Port that is visible and interfaces with other Performers",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Performer in place1 of this portPartOfPerformer tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Port in place2 of this portPartOfPerformer tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_portPartOfPerformer,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_powertypeInstance = defineObject({
+  apiName: "powertypeInstance",
+  displayName: "powertypeInstance",
+  pluralDisplayName: "powertypeInstance",
+  description: "An association that between of the sets within the powerType and the powerType.  A special form of typeInstance.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Powertype in place1 of this powertypeInstance tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Type in place2 of this powertypeInstance tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_powertypeInstance,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_propertyOfIndividual = defineObject({
+  apiName: "propertyOfIndividual",
+  displayName: "propertyOfIndividual",
+  pluralDisplayName: "propertyOfIndividual",
+  description: "A typeInstance that asserts an Individual is an instance of a Property - i.e. the Individual \"has\" a property \n\nExamples:\n\nA product being \"expensive\"\nA laptop weighing 2.2kg\nA car travelling between 40 and 50 km/h",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Property in place1 of this propertyOfIndividual tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Individual in place2 of this propertyOfIndividual tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_propertyOfIndividual,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_propertyOfType = defineObject({
+  apiName: "propertyOfType",
+  displayName: "propertyOfType",
+  pluralDisplayName: "propertyOfType",
+  description: "A superSubtype that asserts an IndividualType is a subtype of a Property - i.e. it asserts all members of the Individual type \"have\" a property \n\nExamples:\n\nAll London Buses are red\nAll Porsche 911 2.2S have a mass between 900 and 960 kg\nAll atoms of merc",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Property in place1 of this propertyOfType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the IndividualType in place2 of this propertyOfType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_propertyOfType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_regionOfCountryPartOfCountry = defineObject({
+  apiName: "regionOfCountryPartOfCountry",
+  displayName: "regionOfCountryPartOfCountry",
+  pluralDisplayName: "regionOfCountryPartOfCountry",
+  description: "A couple that represents the whole part relationship between a country and a region within it",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Country in place1 of this regionOfCountryPartOfCountry tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the RegionOfCountry in place2 of this regionOfCountryPartOfCountry tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_regionOfCountryPartOfCountry,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_releasableToPartOfSecurityAttributesGroup = defineObject({
+  apiName: "releasableToPartOfSecurityAttributesGroup",
+  displayName: "releasableToPartOfSecurityAttributesGroup",
+  pluralDisplayName: "releasableToPartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this releasableToPartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the ReleasableTo in place2 of this releasableToPartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_releasableToPartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_representationSchemeInstance = defineObject({
+  apiName: "representationSchemeInstance",
+  displayName: "representationSchemeInstance",
+  pluralDisplayName: "representationSchemeInstance",
+  description: "A typeInstance that asserts a Representation is a member of a RepresentationScheme.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the RepresentationScheme in place1 of this representationSchemeInstance tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Representation in place2 of this representationSchemeInstance tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_representationSchemeInstance,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_representedBy = defineObject({
+  apiName: "representedBy",
+  displayName: "representedBy",
+  pluralDisplayName: "representedBy",
+  description: "A couple that asserts that a Representation represents a Thing.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this representedBy tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Representation in place2 of this representedBy tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_representedBy,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_resourceInLocationType = defineObject({
+  apiName: "resourceInLocationType",
+  displayName: "resourceInLocationType",
+  pluralDisplayName: "resourceInLocationType",
+  description: "The relationship that describes the location of a performer or type of performer",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Resource in place1 of this resourceInLocationType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the LocationType in place2 of this resourceInLocationType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_resourceInLocationType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_ruleConstrainsActivity = defineObject({
+  apiName: "ruleConstrainsActivity",
+  displayName: "ruleConstrainsActivity",
+  pluralDisplayName: "ruleConstrainsActivity",
+  description: "An overlap between a Rule and the Activities it allows",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Activity in place1 of this ruleConstrainsActivity tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Rule in place2 of this ruleConstrainsActivity tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_ruleConstrainsActivity,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_rulePartOfMeasureType = defineObject({
+  apiName: "rulePartOfMeasureType",
+  displayName: "rulePartOfMeasureType",
+  pluralDisplayName: "rulePartOfMeasureType",
+  description: "A couple that represents the whole part relationship between types of measures and rules",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the MeasureType in place1 of this rulePartOfMeasureType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Rule in place2 of this rulePartOfMeasureType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_rulePartOfMeasureType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_serviceEnablesAccessToResource = defineObject({
+  apiName: "serviceEnablesAccessToResource",
+  displayName: "serviceEnablesAccessToResource",
+  pluralDisplayName: "serviceEnablesAccessToResource",
+  description: "An overlap between the Service (i.e., mechanism) and the Resources (i.e., capabilities) to which it provides access.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Service in place1 of this serviceEnablesAccessToResource tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this serviceEnablesAccessToResource tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_serviceEnablesAccessToResource,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_servicePortDescribedBy = defineObject({
+  apiName: "servicePortDescribedBy",
+  displayName: "servicePortDescribedBy",
+  pluralDisplayName: "servicePortDescribedBy",
+  description: "A tuple that asserts that Information describes a Thing.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the ServicePort in place1 of this servicePortDescribedBy tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the ServiceDescription in place2 of this servicePortDescribedBy tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_servicePortDescribedBy,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_sitePartOfInstallation = defineObject({
+  apiName: "sitePartOfInstallation",
+  displayName: "sitePartOfInstallation",
+  pluralDisplayName: "sitePartOfInstallation",
+  description: "A whole-part association representing that a Site (the part) is spatio-temporally contained within an Installation (the whole).",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Installation in place1 of this sitePartOfInstallation tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Site in place2 of this sitePartOfInstallation tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_sitePartOfInstallation,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_skillOfPersonRoleType = defineObject({
+  apiName: "skillOfPersonRoleType",
+  displayName: "skillOfPersonRoleType",
+  pluralDisplayName: "skillOfPersonRoleType",
+  description: "A type property between a PersonRoleType and the Skills it entails",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Skill in place1 of this skillOfPersonRoleType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the PersonRoleType in place2 of this skillOfPersonRoleType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_skillOfPersonRoleType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_startBoundary = defineObject({
+  apiName: "startBoundary",
+  displayName: "startBoundary",
+  pluralDisplayName: "startBoundary",
+  description: "The beginning of a temporalBoundary.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this startBoundary tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this startBoundary tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_startBoundary,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_superSubType = defineObject({
+  apiName: "superSubType",
+  displayName: "superSubType",
+  pluralDisplayName: "superSubType",
+  description: "An association in which one Type (the subtype) is a subset of the other Type (supertype).",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Type in place1 of this superSubType tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Type in place2 of this superSubType tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_superSubType,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_temporalBoundary = defineObject({
+  apiName: "temporalBoundary",
+  displayName: "temporalBoundary",
+  pluralDisplayName: "temporalBoundary",
+  description: "The start and end times for the spatio-temporal extent of an Individual",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this temporalBoundary tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Individual in place2 of this temporalBoundary tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_temporalBoundary,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_temporalWholePart = defineObject({
+  apiName: "temporalWholePart",
+  displayName: "temporalWholePart",
+  pluralDisplayName: "temporalWholePart",
+  description: "A wholePart that asserts the spatial extent of the (whole) individual is co-extensive with the spatial extent of the (part) individual for a particular period of time.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this temporalWholePart tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this temporalWholePart tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_temporalWholePart,
       propertyMapping: [
         { interfaceProperty: "iri", mapsTo: "iri" },
         { interfaceProperty: "name", mapsTo: "name" },
@@ -5910,6 +8920,8 @@ export const o_tuple = defineObject({
     iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
     name: { type: "string", sharedPropertyType: name, displayName: "Name" },
     description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Thing in place1 of this tuple tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this tuple tuple." },
   },
   implementsInterfaces: [
     {
@@ -5922,10 +8934,142 @@ export const o_tuple = defineObject({
     },
   ],
 });
+export const o_typeInstance = defineObject({
+  apiName: "typeInstance",
+  displayName: "typeInstance",
+  pluralDisplayName: "typeInstance",
+  description: "A Thing can be an instance of a Type - i.e. set membership. Note that IDEAS is a higher-order model, hence Types may be instances of Types.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Type in place1 of this typeInstance tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Thing in place2 of this typeInstance tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_typeInstance,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_typeOfExemptedSourcePartOfSecurityAttributesGroup = defineObject({
+  apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroup",
+  displayName: "typeOfExemptedSourcePartOfSecurityAttributesGroup",
+  pluralDisplayName: "typeOfExemptedSourcePartOfSecurityAttributesGroup",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the SecurityAttributesGroup in place1 of this typeOfExemptedSourcePartOfSecurityAttributesGroup tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the TypeOfExemptedSource in place2 of this typeOfExemptedSourcePartOfSecurityAttributesGroup tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_typeOfExemptedSourcePartOfSecurityAttributesGroup,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_visionIsRealizedByDesiredEffect = defineObject({
+  apiName: "visionIsRealizedByDesiredEffect",
+  displayName: "visionIsRealizedByDesiredEffect",
+  pluralDisplayName: "visionIsRealizedByDesiredEffect",
+  description: "The relationship that exists between a vision and the specific desired effect that realised it",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Vision in place1 of this visionIsRealizedByDesiredEffect tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Resource in place2 of this visionIsRealizedByDesiredEffect tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_visionIsRealizedByDesiredEffect,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
+export const o_wholePart = defineObject({
+  apiName: "wholePart",
+  displayName: "wholePart",
+  pluralDisplayName: "wholePart",
+  description: "A couple that asserts one (part) Individual is part of another (whole) Individual.",
+  primaryKeyPropertyApiName: "iri",
+  titlePropertyApiName: "name",
+  properties: {
+    iri: { type: "string", sharedPropertyType: iri, displayName: "IRI" },
+    name: { type: "string", sharedPropertyType: name, displayName: "Name" },
+    description: { type: "string", sharedPropertyType: description, displayName: "Description" },
+    place1: { type: "string", displayName: "Place1", description: "IRI of the Individual in place1 of this wholePart tuple." },
+    place2: { type: "string", displayName: "Place2", description: "IRI of the Individual in place2 of this wholePart tuple." },
+  },
+  implementsInterfaces: [
+    {
+      implements: i_wholePart,
+      propertyMapping: [
+        { interfaceProperty: "iri", mapsTo: "iri" },
+        { interfaceProperty: "name", mapsTo: "name" },
+        { interfaceProperty: "description", mapsTo: "description" },
+      ],
+    },
+  ],
+});
 
-// --- Associations with both places typed (place1Type = domain, place2Type = range).
-// Interface link constraints carry the OWL domain/range (inherited by subclasses);
-// many-to-many link types connect the domain and range object types directly.
+// --- Associations. For each one:
+//   * place links: tuple -> the individual in each place (interface constraint + one-to-many link);
+//   * a direct link place1 -> place2 (interface constraint + many-to-many link), for traversal.
+// place1Type = domain, place2Type = range. A place the DM2 does not type is filled with the
+// association's IDEAS placeType if stated, otherwise Thing (the OWL default); see the description.
+export const c_BeforeAfterType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_BeforeAfterType,
+  toOne: i_IndividualType,
+  displayName: "Place1",
+  description: "The IndividualType in place1 of a BeforeAfterType tuple.",
+  required: false,
+});
+export const l_BeforeAfterType_place1 = defineLink({
+  apiName: "BeforeAfterTypePlace1",
+  description: "The IndividualType in place1 of a BeforeAfterType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "BeforeAfterTypeAsPlace1", displayName: "BeforeAfterTypeAsPlace1" } },
+  toMany: { object: o_BeforeAfterType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_BeforeAfterType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_BeforeAfterType,
+  toOne: i_IndividualType,
+  displayName: "Place2",
+  description: "The IndividualType in place2 of a BeforeAfterType tuple.",
+  required: false,
+});
+export const l_BeforeAfterType_place2 = defineLink({
+  apiName: "BeforeAfterTypePlace2",
+  description: "The IndividualType in place2 of a BeforeAfterType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "BeforeAfterTypeAsPlace2", displayName: "BeforeAfterTypeAsPlace2" } },
+  toMany: { object: o_BeforeAfterType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_BeforeAfterType = defineInterfaceLinkConstraint({
   apiName: "BeforeAfterType",
   from: i_IndividualType,
@@ -5939,6 +9083,36 @@ export const l_BeforeAfterType = defineLink({
   description: "An association between two Individual Types signifying that the temporal end of all the Individuals of one Individual Type is before the temporal start of all the Individuals of the other Individual Type.",
   many: { object: o_IndividualType, metadata: { apiName: "BeforeAfterType", displayName: "BeforeAfterType" } },
   toMany: { object: o_IndividualType, metadata: { apiName: "BeforeAfterTypeInverse", displayName: "BeforeAfterTypeInverse" } },
+});
+export const c_CoupleType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_CoupleType,
+  toOne: i_Type,
+  displayName: "Place1",
+  description: "The Type in place1 of a CoupleType tuple.",
+  required: false,
+});
+export const l_CoupleType_place1 = defineLink({
+  apiName: "CoupleTypePlace1",
+  description: "The Type in place1 of a CoupleType tuple.",
+  one: { object: o_Type, metadata: { apiName: "CoupleTypeAsPlace1", displayName: "CoupleTypeAsPlace1" } },
+  toMany: { object: o_CoupleType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_CoupleType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_CoupleType,
+  toOne: i_Type,
+  displayName: "Place2",
+  description: "The Type in place2 of a CoupleType tuple.",
+  required: false,
+});
+export const l_CoupleType_place2 = defineLink({
+  apiName: "CoupleTypePlace2",
+  description: "The Type in place2 of a CoupleType tuple.",
+  one: { object: o_Type, metadata: { apiName: "CoupleTypeAsPlace2", displayName: "CoupleTypeAsPlace2" } },
+  toMany: { object: o_CoupleType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_CoupleType = defineInterfaceLinkConstraint({
   apiName: "CoupleType",
@@ -5954,6 +9128,80 @@ export const l_CoupleType = defineLink({
   many: { object: o_Type, metadata: { apiName: "CoupleType", displayName: "CoupleType" } },
   toMany: { object: o_Type, metadata: { apiName: "CoupleTypeInverse", displayName: "CoupleTypeInverse" } },
 });
+export const c_EndBoundaryType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_EndBoundaryType,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a EndBoundaryType tuple.",
+  required: false,
+});
+export const l_EndBoundaryType_place1 = defineLink({
+  apiName: "EndBoundaryTypePlace1",
+  description: "The Thing in place1 of a EndBoundaryType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "EndBoundaryTypeAsPlace1", displayName: "EndBoundaryTypeAsPlace1" } },
+  toMany: { object: o_EndBoundaryType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_EndBoundaryType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_EndBoundaryType,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a EndBoundaryType tuple.",
+  required: false,
+});
+export const l_EndBoundaryType_place2 = defineLink({
+  apiName: "EndBoundaryTypePlace2",
+  description: "The Thing in place2 of a EndBoundaryType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "EndBoundaryTypeAsPlace2", displayName: "EndBoundaryTypeAsPlace2" } },
+  toMany: { object: o_EndBoundaryType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_EndBoundaryType = defineInterfaceLinkConstraint({
+  apiName: "EndBoundaryType",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "EndBoundaryType",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole taken over a Type. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_EndBoundaryType = defineLink({
+  apiName: "EndBoundaryType",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole taken over a Type. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "EndBoundaryType", displayName: "EndBoundaryType" } },
+  toMany: { object: o_Thing, metadata: { apiName: "EndBoundaryTypeInverse", displayName: "EndBoundaryTypeInverse" } },
+});
+export const c_FGIsourceOpenPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_FGIsourceOpenPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a FGIsourceOpenPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_FGIsourceOpenPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "FGIsourceOpenPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a FGIsourceOpenPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "FGIsourceOpenPartOfSecurityAttributesGroupAsPlace1", displayName: "FGIsourceOpenPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_FGIsourceOpenPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_FGIsourceOpenPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_FGIsourceOpenPartOfSecurityAttributesGroup,
+  toOne: i_FGIsourceOpen,
+  displayName: "Place2",
+  description: "The FGIsourceOpen in place2 of a FGIsourceOpenPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_FGIsourceOpenPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "FGIsourceOpenPartOfSecurityAttributesGroupPlace2",
+  description: "The FGIsourceOpen in place2 of a FGIsourceOpenPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_FGIsourceOpen, metadata: { apiName: "FGIsourceOpenPartOfSecurityAttributesGroupAsPlace2", displayName: "FGIsourceOpenPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_FGIsourceOpenPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_FGIsourceOpenPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "FGIsourceOpenPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -5967,6 +9215,36 @@ export const l_FGIsourceOpenPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "FGIsourceOpenPartOfSecurityAttributesGroup", displayName: "FGIsourceOpenPartOfSecurityAttributesGroup" } },
   toMany: { object: o_FGIsourceOpen, metadata: { apiName: "FGIsourceOpenPartOfSecurityAttributesGroupInverse", displayName: "FGIsourceOpenPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_FGIsourceProtectedPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_FGIsourceProtectedPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a FGIsourceProtectedPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_FGIsourceProtectedPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "FGIsourceProtectedPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a FGIsourceProtectedPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "FGIsourceProtectedPartOfSecurityAttributesGroupAsPlace1", displayName: "FGIsourceProtectedPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_FGIsourceProtectedPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_FGIsourceProtectedPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_FGIsourceProtectedPartOfSecurityAttributesGroup,
+  toOne: i_FGIsourceProtected,
+  displayName: "Place2",
+  description: "The FGIsourceProtected in place2 of a FGIsourceProtectedPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_FGIsourceProtectedPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "FGIsourceProtectedPartOfSecurityAttributesGroupPlace2",
+  description: "The FGIsourceProtected in place2 of a FGIsourceProtectedPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_FGIsourceProtected, metadata: { apiName: "FGIsourceProtectedPartOfSecurityAttributesGroupAsPlace2", displayName: "FGIsourceProtectedPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_FGIsourceProtectedPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_FGIsourceProtectedPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "FGIsourceProtectedPartOfSecurityAttributesGroup",
@@ -5982,6 +9260,80 @@ export const l_FGIsourceProtectedPartOfSecurityAttributesGroup = defineLink({
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "FGIsourceProtectedPartOfSecurityAttributesGroup", displayName: "FGIsourceProtectedPartOfSecurityAttributesGroup" } },
   toMany: { object: o_FGIsourceProtected, metadata: { apiName: "FGIsourceProtectedPartOfSecurityAttributesGroupInverse", displayName: "FGIsourceProtectedPartOfSecurityAttributesGroupInverse" } },
 });
+export const c_OverlapType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_OverlapType,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a OverlapType tuple.",
+  required: false,
+});
+export const l_OverlapType_place1 = defineLink({
+  apiName: "OverlapTypePlace1",
+  description: "The Thing in place1 of a OverlapType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "OverlapTypeAsPlace1", displayName: "OverlapTypeAsPlace1" } },
+  toMany: { object: o_OverlapType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_OverlapType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_OverlapType,
+  toOne: i_IndividualType,
+  displayName: "Place2",
+  description: "The IndividualType in place2 of a OverlapType tuple.",
+  required: false,
+});
+export const l_OverlapType_place2 = defineLink({
+  apiName: "OverlapTypePlace2",
+  description: "The IndividualType in place2 of a OverlapType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "OverlapTypeAsPlace2", displayName: "OverlapTypeAsPlace2" } },
+  toMany: { object: o_OverlapType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_OverlapType = defineInterfaceLinkConstraint({
+  apiName: "OverlapType",
+  from: i_Thing,
+  toMany: i_IndividualType,
+  displayName: "OverlapType",
+  description: "An overlap in which the places are taken by Types only. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_OverlapType = defineLink({
+  apiName: "OverlapType",
+  description: "An overlap in which the places are taken by Types only. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "OverlapType", displayName: "OverlapType" } },
+  toMany: { object: o_IndividualType, metadata: { apiName: "OverlapTypeInverse", displayName: "OverlapTypeInverse" } },
+});
+export const c_SARIdentifierPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_SARIdentifierPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a SARIdentifierPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_SARIdentifierPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "SARIdentifierPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a SARIdentifierPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "SARIdentifierPartOfSecurityAttributesGroupAsPlace1", displayName: "SARIdentifierPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_SARIdentifierPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_SARIdentifierPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_SARIdentifierPartOfSecurityAttributesGroup,
+  toOne: i_SARIdentifier,
+  displayName: "Place2",
+  description: "The SARIdentifier in place2 of a SARIdentifierPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_SARIdentifierPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "SARIdentifierPartOfSecurityAttributesGroupPlace2",
+  description: "The SARIdentifier in place2 of a SARIdentifierPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SARIdentifier, metadata: { apiName: "SARIdentifierPartOfSecurityAttributesGroupAsPlace2", displayName: "SARIdentifierPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_SARIdentifierPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_SARIdentifierPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "SARIdentifierPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -5995,6 +9347,36 @@ export const l_SARIdentifierPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "SARIdentifierPartOfSecurityAttributesGroup", displayName: "SARIdentifierPartOfSecurityAttributesGroup" } },
   toMany: { object: o_SARIdentifier, metadata: { apiName: "SARIdentifierPartOfSecurityAttributesGroupInverse", displayName: "SARIdentifierPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_SCIControlsPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_SCIControlsPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a SCIControlsPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_SCIControlsPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "SCIControlsPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a SCIControlsPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "SCIControlsPartOfSecurityAttributesGroupAsPlace1", displayName: "SCIControlsPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_SCIControlsPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_SCIControlsPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_SCIControlsPartOfSecurityAttributesGroup,
+  toOne: i_SCIControls,
+  displayName: "Place2",
+  description: "The SCIControls in place2 of a SCIControlsPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_SCIControlsPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "SCIControlsPartOfSecurityAttributesGroupPlace2",
+  description: "The SCIControls in place2 of a SCIControlsPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SCIControls, metadata: { apiName: "SCIControlsPartOfSecurityAttributesGroupAsPlace2", displayName: "SCIControlsPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_SCIControlsPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_SCIControlsPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "SCIControlsPartOfSecurityAttributesGroup",
@@ -6010,6 +9392,212 @@ export const l_SCIControlsPartOfSecurityAttributesGroup = defineLink({
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "SCIControlsPartOfSecurityAttributesGroup", displayName: "SCIControlsPartOfSecurityAttributesGroup" } },
   toMany: { object: o_SCIControls, metadata: { apiName: "SCIControlsPartOfSecurityAttributesGroupInverse", displayName: "SCIControlsPartOfSecurityAttributesGroupInverse" } },
 });
+export const c_StartBoundaryType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_StartBoundaryType,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a StartBoundaryType tuple.",
+  required: false,
+});
+export const l_StartBoundaryType_place1 = defineLink({
+  apiName: "StartBoundaryTypePlace1",
+  description: "The Thing in place1 of a StartBoundaryType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "StartBoundaryTypeAsPlace1", displayName: "StartBoundaryTypeAsPlace1" } },
+  toMany: { object: o_StartBoundaryType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_StartBoundaryType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_StartBoundaryType,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a StartBoundaryType tuple.",
+  required: false,
+});
+export const l_StartBoundaryType_place2 = defineLink({
+  apiName: "StartBoundaryTypePlace2",
+  description: "The Thing in place2 of a StartBoundaryType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "StartBoundaryTypeAsPlace2", displayName: "StartBoundaryTypeAsPlace2" } },
+  toMany: { object: o_StartBoundaryType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_StartBoundaryType = defineInterfaceLinkConstraint({
+  apiName: "StartBoundaryType",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "StartBoundaryType",
+  description: "The beginning of a temporalBoundaryType. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_StartBoundaryType = defineLink({
+  apiName: "StartBoundaryType",
+  description: "The beginning of a temporalBoundaryType. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "StartBoundaryType", displayName: "StartBoundaryType" } },
+  toMany: { object: o_Thing, metadata: { apiName: "StartBoundaryTypeInverse", displayName: "StartBoundaryTypeInverse" } },
+});
+export const c_TemporalBoundaryType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_TemporalBoundaryType,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a TemporalBoundaryType tuple.",
+  required: false,
+});
+export const l_TemporalBoundaryType_place1 = defineLink({
+  apiName: "TemporalBoundaryTypePlace1",
+  description: "The Thing in place1 of a TemporalBoundaryType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "TemporalBoundaryTypeAsPlace1", displayName: "TemporalBoundaryTypeAsPlace1" } },
+  toMany: { object: o_TemporalBoundaryType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_TemporalBoundaryType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_TemporalBoundaryType,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a TemporalBoundaryType tuple.",
+  required: false,
+});
+export const l_TemporalBoundaryType_place2 = defineLink({
+  apiName: "TemporalBoundaryTypePlace2",
+  description: "The Thing in place2 of a TemporalBoundaryType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "TemporalBoundaryTypeAsPlace2", displayName: "TemporalBoundaryTypeAsPlace2" } },
+  toMany: { object: o_TemporalBoundaryType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_TemporalBoundaryType = defineInterfaceLinkConstraint({
+  apiName: "TemporalBoundaryType",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "TemporalBoundaryType",
+  description: "The start and end times for the Individual members of a Type. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_TemporalBoundaryType = defineLink({
+  apiName: "TemporalBoundaryType",
+  description: "The start and end times for the Individual members of a Type. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "TemporalBoundaryType", displayName: "TemporalBoundaryType" } },
+  toMany: { object: o_Thing, metadata: { apiName: "TemporalBoundaryTypeInverse", displayName: "TemporalBoundaryTypeInverse" } },
+});
+export const c_TemporalWholePartType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_TemporalWholePartType,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a TemporalWholePartType tuple.",
+  required: false,
+});
+export const l_TemporalWholePartType_place1 = defineLink({
+  apiName: "TemporalWholePartTypePlace1",
+  description: "The Thing in place1 of a TemporalWholePartType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "TemporalWholePartTypeAsPlace1", displayName: "TemporalWholePartTypeAsPlace1" } },
+  toMany: { object: o_TemporalWholePartType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_TemporalWholePartType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_TemporalWholePartType,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a TemporalWholePartType tuple.",
+  required: false,
+});
+export const l_TemporalWholePartType_place2 = defineLink({
+  apiName: "TemporalWholePartTypePlace2",
+  description: "The Thing in place2 of a TemporalWholePartType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "TemporalWholePartTypeAsPlace2", displayName: "TemporalWholePartTypeAsPlace2" } },
+  toMany: { object: o_TemporalWholePartType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_TemporalWholePartType = defineInterfaceLinkConstraint({
+  apiName: "TemporalWholePartType",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "TemporalWholePartType",
+  description: "A couple between two Individual Types where for each member of the whole set, there is a corresponding member of the part set for which a wholePart relationship exists, and conversely [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_TemporalWholePartType = defineLink({
+  apiName: "TemporalWholePartType",
+  description: "A couple between two Individual Types where for each member of the whole set, there is a corresponding member of the part set for which a wholePart relationship exists, and conversely [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "TemporalWholePartType", displayName: "TemporalWholePartType" } },
+  toMany: { object: o_Thing, metadata: { apiName: "TemporalWholePartTypeInverse", displayName: "TemporalWholePartTypeInverse" } },
+});
+export const c_TupleType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_TupleType,
+  toOne: i_Type,
+  displayName: "Place1",
+  description: "The Type in place1 of a TupleType tuple.",
+  required: false,
+});
+export const l_TupleType_place1 = defineLink({
+  apiName: "TupleTypePlace1",
+  description: "The Type in place1 of a TupleType tuple.",
+  one: { object: o_Type, metadata: { apiName: "TupleTypeAsPlace1", displayName: "TupleTypeAsPlace1" } },
+  toMany: { object: o_TupleType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_TupleType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_TupleType,
+  toOne: i_Type,
+  displayName: "Place2",
+  description: "The Type in place2 of a TupleType tuple.",
+  required: false,
+});
+export const l_TupleType_place2 = defineLink({
+  apiName: "TupleTypePlace2",
+  description: "The Type in place2 of a TupleType tuple.",
+  one: { object: o_Type, metadata: { apiName: "TupleTypeAsPlace2", displayName: "TupleTypeAsPlace2" } },
+  toMany: { object: o_TupleType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_TupleType = defineInterfaceLinkConstraint({
+  apiName: "TupleType",
+  from: i_Type,
+  toMany: i_Type,
+  displayName: "TupleType",
+  description: "The powertype of tuple that provides the stereotype for tuples of Types. [OSDK: place1, place2 not typed in DM2; filled with Type.]",
+  required: false,
+});
+export const l_TupleType = defineLink({
+  apiName: "TupleType",
+  description: "The powertype of tuple that provides the stereotype for tuples of Types. [OSDK: place1, place2 not typed in DM2; filled with Type.]",
+  many: { object: o_Type, metadata: { apiName: "TupleType", displayName: "TupleType" } },
+  toMany: { object: o_Type, metadata: { apiName: "TupleTypeInverse", displayName: "TupleTypeInverse" } },
+});
+export const c_WholePartType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_WholePartType,
+  toOne: i_IndividualType,
+  displayName: "Place1",
+  description: "The IndividualType in place1 of a WholePartType tuple.",
+  required: false,
+});
+export const l_WholePartType_place1 = defineLink({
+  apiName: "WholePartTypePlace1",
+  description: "The IndividualType in place1 of a WholePartType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "WholePartTypeAsPlace1", displayName: "WholePartTypeAsPlace1" } },
+  toMany: { object: o_WholePartType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_WholePartType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_WholePartType,
+  toOne: i_IndividualType,
+  displayName: "Place2",
+  description: "The IndividualType in place2 of a WholePartType tuple.",
+  required: false,
+});
+export const l_WholePartType_place2 = defineLink({
+  apiName: "WholePartTypePlace2",
+  description: "The IndividualType in place2 of a WholePartType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "WholePartTypeAsPlace2", displayName: "WholePartTypeAsPlace2" } },
+  toMany: { object: o_WholePartType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_WholePartType = defineInterfaceLinkConstraint({
   apiName: "WholePartType",
   from: i_IndividualType,
@@ -6023,6 +9611,36 @@ export const l_WholePartType = defineLink({
   description: "A coupleType that asserts one Type (the part) has members that have a whole-part relation with a member of the other Type (whole).",
   many: { object: o_IndividualType, metadata: { apiName: "WholePartType", displayName: "WholePartType" } },
   toMany: { object: o_IndividualType, metadata: { apiName: "WholePartTypeInverse", displayName: "WholePartTypeInverse" } },
+});
+export const c_activityConsumesResource_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_activityConsumesResource,
+  toOne: i_Activity,
+  displayName: "Place1",
+  description: "The Activity in place1 of a activityConsumesResource tuple.",
+  required: false,
+});
+export const l_activityConsumesResource_place1 = defineLink({
+  apiName: "activityConsumesResourcePlace1",
+  description: "The Activity in place1 of a activityConsumesResource tuple.",
+  one: { object: o_Activity, metadata: { apiName: "activityConsumesResourceAsPlace1", displayName: "activityConsumesResourceAsPlace1" } },
+  toMany: { object: o_activityConsumesResource, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_activityConsumesResource_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_activityConsumesResource,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a activityConsumesResource tuple.",
+  required: false,
+});
+export const l_activityConsumesResource_place2 = defineLink({
+  apiName: "activityConsumesResourcePlace2",
+  description: "The Resource in place2 of a activityConsumesResource tuple.",
+  one: { object: o_Resource, metadata: { apiName: "activityConsumesResourceAsPlace2", displayName: "activityConsumesResourceAsPlace2" } },
+  toMany: { object: o_activityConsumesResource, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_activityConsumesResource = defineInterfaceLinkConstraint({
   apiName: "activityConsumesResource",
@@ -6038,6 +9656,36 @@ export const l_activityConsumesResource = defineLink({
   many: { object: o_Activity, metadata: { apiName: "activityConsumesResource", displayName: "activityConsumesResource" } },
   toMany: { object: o_Resource, metadata: { apiName: "activityConsumesResourceInverse", displayName: "activityConsumesResourceInverse" } },
 });
+export const c_activityMapsToCapabilityType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_activityMapsToCapabilityType,
+  toOne: i_Activity,
+  displayName: "Place1",
+  description: "The Activity in place1 of a activityMapsToCapabilityType tuple.",
+  required: false,
+});
+export const l_activityMapsToCapabilityType_place1 = defineLink({
+  apiName: "activityMapsToCapabilityTypePlace1",
+  description: "The Activity in place1 of a activityMapsToCapabilityType tuple.",
+  one: { object: o_Activity, metadata: { apiName: "activityMapsToCapabilityTypeAsPlace1", displayName: "activityMapsToCapabilityTypeAsPlace1" } },
+  toMany: { object: o_activityMapsToCapabilityType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_activityMapsToCapabilityType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_activityMapsToCapabilityType,
+  toOne: i_CapabilityType,
+  displayName: "Place2",
+  description: "The CapabilityType in place2 of a activityMapsToCapabilityType tuple.",
+  required: false,
+});
+export const l_activityMapsToCapabilityType_place2 = defineLink({
+  apiName: "activityMapsToCapabilityTypePlace2",
+  description: "The CapabilityType in place2 of a activityMapsToCapabilityType tuple.",
+  one: { object: o_CapabilityType, metadata: { apiName: "activityMapsToCapabilityTypeAsPlace2", displayName: "activityMapsToCapabilityTypeAsPlace2" } },
+  toMany: { object: o_activityMapsToCapabilityType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_activityMapsToCapabilityType = defineInterfaceLinkConstraint({
   apiName: "activityMapsToCapabilityType",
   from: i_Activity,
@@ -6051,6 +9699,36 @@ export const l_activityMapsToCapabilityType = defineLink({
   description: "Represents that an activity was / is / can-be/ must-be conducted under certain conditions with a spatiotemporal overlap of the activity with the condition.",
   many: { object: o_Activity, metadata: { apiName: "activityMapsToCapabilityType", displayName: "activityMapsToCapabilityType" } },
   toMany: { object: o_CapabilityType, metadata: { apiName: "activityMapsToCapabilityTypeInverse", displayName: "activityMapsToCapabilityTypeInverse" } },
+});
+export const c_activityPartOfCapability_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_activityPartOfCapability,
+  toOne: i_Capability,
+  displayName: "Place1",
+  description: "The Capability in place1 of a activityPartOfCapability tuple.",
+  required: false,
+});
+export const l_activityPartOfCapability_place1 = defineLink({
+  apiName: "activityPartOfCapabilityPlace1",
+  description: "The Capability in place1 of a activityPartOfCapability tuple.",
+  one: { object: o_Capability, metadata: { apiName: "activityPartOfCapabilityAsPlace1", displayName: "activityPartOfCapabilityAsPlace1" } },
+  toMany: { object: o_activityPartOfCapability, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_activityPartOfCapability_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_activityPartOfCapability,
+  toOne: i_Activity,
+  displayName: "Place2",
+  description: "The Activity in place2 of a activityPartOfCapability tuple.",
+  required: false,
+});
+export const l_activityPartOfCapability_place2 = defineLink({
+  apiName: "activityPartOfCapabilityPlace2",
+  description: "The Activity in place2 of a activityPartOfCapability tuple.",
+  one: { object: o_Activity, metadata: { apiName: "activityPartOfCapabilityAsPlace2", displayName: "activityPartOfCapabilityAsPlace2" } },
+  toMany: { object: o_activityPartOfCapability, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_activityPartOfCapability = defineInterfaceLinkConstraint({
   apiName: "activityPartOfCapability",
@@ -6066,6 +9744,36 @@ export const l_activityPartOfCapability = defineLink({
   many: { object: o_Capability, metadata: { apiName: "activityPartOfCapability", displayName: "activityPartOfCapability" } },
   toMany: { object: o_Activity, metadata: { apiName: "activityPartOfCapabilityInverse", displayName: "activityPartOfCapabilityInverse" } },
 });
+export const c_activityPartOfProjectType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_activityPartOfProjectType,
+  toOne: i_ProjectType,
+  displayName: "Place1",
+  description: "The ProjectType in place1 of a activityPartOfProjectType tuple.",
+  required: false,
+});
+export const l_activityPartOfProjectType_place1 = defineLink({
+  apiName: "activityPartOfProjectTypePlace1",
+  description: "The ProjectType in place1 of a activityPartOfProjectType tuple.",
+  one: { object: o_ProjectType, metadata: { apiName: "activityPartOfProjectTypeAsPlace1", displayName: "activityPartOfProjectTypeAsPlace1" } },
+  toMany: { object: o_activityPartOfProjectType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_activityPartOfProjectType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_activityPartOfProjectType,
+  toOne: i_Activity,
+  displayName: "Place2",
+  description: "The Activity in place2 of a activityPartOfProjectType tuple.",
+  required: false,
+});
+export const l_activityPartOfProjectType_place2 = defineLink({
+  apiName: "activityPartOfProjectTypePlace2",
+  description: "The Activity in place2 of a activityPartOfProjectType tuple.",
+  one: { object: o_Activity, metadata: { apiName: "activityPartOfProjectTypeAsPlace2", displayName: "activityPartOfProjectTypeAsPlace2" } },
+  toMany: { object: o_activityPartOfProjectType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_activityPartOfProjectType = defineInterfaceLinkConstraint({
   apiName: "activityPartOfProjectType",
   from: i_ProjectType,
@@ -6079,6 +9787,36 @@ export const l_activityPartOfProjectType = defineLink({
   description: "A wholePart relationship between a Project and an Activity (Task) that is part of the Project",
   many: { object: o_ProjectType, metadata: { apiName: "activityPartOfProjectType", displayName: "activityPartOfProjectType" } },
   toMany: { object: o_Activity, metadata: { apiName: "activityPartOfProjectTypeInverse", displayName: "activityPartOfProjectTypeInverse" } },
+});
+export const c_activityPerformableUnderCondition_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_activityPerformableUnderCondition,
+  toOne: i_Activity,
+  displayName: "Place1",
+  description: "The Activity in place1 of a activityPerformableUnderCondition tuple.",
+  required: false,
+});
+export const l_activityPerformableUnderCondition_place1 = defineLink({
+  apiName: "activityPerformableUnderConditionPlace1",
+  description: "The Activity in place1 of a activityPerformableUnderCondition tuple.",
+  one: { object: o_Activity, metadata: { apiName: "activityPerformableUnderConditionAsPlace1", displayName: "activityPerformableUnderConditionAsPlace1" } },
+  toMany: { object: o_activityPerformableUnderCondition, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_activityPerformableUnderCondition_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_activityPerformableUnderCondition,
+  toOne: i_Condition,
+  displayName: "Place2",
+  description: "The Condition in place2 of a activityPerformableUnderCondition tuple.",
+  required: false,
+});
+export const l_activityPerformableUnderCondition_place2 = defineLink({
+  apiName: "activityPerformableUnderConditionPlace2",
+  description: "The Condition in place2 of a activityPerformableUnderCondition tuple.",
+  one: { object: o_Condition, metadata: { apiName: "activityPerformableUnderConditionAsPlace2", displayName: "activityPerformableUnderConditionAsPlace2" } },
+  toMany: { object: o_activityPerformableUnderCondition, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_activityPerformableUnderCondition = defineInterfaceLinkConstraint({
   apiName: "activityPerformableUnderCondition",
@@ -6094,6 +9832,36 @@ export const l_activityPerformableUnderCondition = defineLink({
   many: { object: o_Activity, metadata: { apiName: "activityPerformableUnderCondition", displayName: "activityPerformableUnderCondition" } },
   toMany: { object: o_Condition, metadata: { apiName: "activityPerformableUnderConditionInverse", displayName: "activityPerformableUnderConditionInverse" } },
 });
+export const c_activityPerformedByPerformer_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_activityPerformedByPerformer,
+  toOne: i_Performer,
+  displayName: "Place1",
+  description: "The Performer in place1 of a activityPerformedByPerformer tuple.",
+  required: false,
+});
+export const l_activityPerformedByPerformer_place1 = defineLink({
+  apiName: "activityPerformedByPerformerPlace1",
+  description: "The Performer in place1 of a activityPerformedByPerformer tuple.",
+  one: { object: o_Performer, metadata: { apiName: "activityPerformedByPerformerAsPlace1", displayName: "activityPerformedByPerformerAsPlace1" } },
+  toMany: { object: o_activityPerformedByPerformer, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_activityPerformedByPerformer_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_activityPerformedByPerformer,
+  toOne: i_Activity,
+  displayName: "Place2",
+  description: "The Activity in place2 of a activityPerformedByPerformer tuple.",
+  required: false,
+});
+export const l_activityPerformedByPerformer_place2 = defineLink({
+  apiName: "activityPerformedByPerformerPlace2",
+  description: "The Activity in place2 of a activityPerformedByPerformer tuple.",
+  one: { object: o_Activity, metadata: { apiName: "activityPerformedByPerformerAsPlace2", displayName: "activityPerformedByPerformerAsPlace2" } },
+  toMany: { object: o_activityPerformedByPerformer, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_activityPerformedByPerformer = defineInterfaceLinkConstraint({
   apiName: "activityPerformedByPerformer",
   from: i_Performer,
@@ -6107,6 +9875,36 @@ export const l_activityPerformedByPerformer = defineLink({
   description: "An overlap between a Performer and an Activity that is non-specific as to whether:\n1. the Activity is solely performed by the Performer\n2. the Activity is performed by several Performers\n3. the Performer performs only this Activity\n4. the Performer performs other Activities",
   many: { object: o_Performer, metadata: { apiName: "activityPerformedByPerformer", displayName: "activityPerformedByPerformer" } },
   toMany: { object: o_Activity, metadata: { apiName: "activityPerformedByPerformerInverse", displayName: "activityPerformedByPerformerInverse" } },
+});
+export const c_activityProducesResource_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_activityProducesResource,
+  toOne: i_Activity,
+  displayName: "Place1",
+  description: "The Activity in place1 of a activityProducesResource tuple.",
+  required: false,
+});
+export const l_activityProducesResource_place1 = defineLink({
+  apiName: "activityProducesResourcePlace1",
+  description: "The Activity in place1 of a activityProducesResource tuple.",
+  one: { object: o_Activity, metadata: { apiName: "activityProducesResourceAsPlace1", displayName: "activityProducesResourceAsPlace1" } },
+  toMany: { object: o_activityProducesResource, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_activityProducesResource_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_activityProducesResource,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a activityProducesResource tuple.",
+  required: false,
+});
+export const l_activityProducesResource_place2 = defineLink({
+  apiName: "activityProducesResourcePlace2",
+  description: "The Resource in place2 of a activityProducesResource tuple.",
+  one: { object: o_Resource, metadata: { apiName: "activityProducesResourceAsPlace2", displayName: "activityProducesResourceAsPlace2" } },
+  toMany: { object: o_activityProducesResource, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_activityProducesResource = defineInterfaceLinkConstraint({
   apiName: "activityProducesResource",
@@ -6122,6 +9920,51 @@ export const l_activityProducesResource = defineLink({
   many: { object: o_Activity, metadata: { apiName: "activityProducesResource", displayName: "activityProducesResource" } },
   toMany: { object: o_Resource, metadata: { apiName: "activityProducesResourceInverse", displayName: "activityProducesResourceInverse" } },
 });
+export const c_associationOfInformation_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_associationOfInformation,
+  toOne: i_InformationType,
+  displayName: "Place1",
+  description: "The InformationType in place1 of a associationOfInformation tuple.",
+  required: false,
+});
+export const l_associationOfInformation_place1 = defineLink({
+  apiName: "associationOfInformationPlace1",
+  description: "The InformationType in place1 of a associationOfInformation tuple.",
+  one: { object: o_InformationType, metadata: { apiName: "associationOfInformationAsPlace1", displayName: "associationOfInformationAsPlace1" } },
+  toMany: { object: o_associationOfInformation, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_associationOfInformation_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_associationOfInformation,
+  toOne: i_InformationType,
+  displayName: "Place2",
+  description: "The InformationType in place2 of a associationOfInformation tuple.",
+  required: false,
+});
+export const l_associationOfInformation_place2 = defineLink({
+  apiName: "associationOfInformationPlace2",
+  description: "The InformationType in place2 of a associationOfInformation tuple.",
+  one: { object: o_InformationType, metadata: { apiName: "associationOfInformationAsPlace2", displayName: "associationOfInformationAsPlace2" } },
+  toMany: { object: o_associationOfInformation, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_associationOfInformation_place3 = defineInterfaceLinkConstraint({
+  apiName: "place3",
+  from: i_associationOfInformation,
+  toOne: i_InformationType,
+  displayName: "Place3",
+  description: "The InformationType in place3 of a associationOfInformation tuple.",
+  required: false,
+});
+export const l_associationOfInformation_place3 = defineLink({
+  apiName: "associationOfInformationPlace3",
+  description: "The InformationType in place3 of a associationOfInformation tuple.",
+  one: { object: o_InformationType, metadata: { apiName: "associationOfInformationAsPlace3", displayName: "associationOfInformationAsPlace3" } },
+  toMany: { object: o_associationOfInformation, metadata: { apiName: "place3", displayName: "Place3" } },
+  manyForeignKeyProperty: "place3",
+});
 export const c_associationOfInformation = defineInterfaceLinkConstraint({
   apiName: "associationOfInformation",
   from: i_InformationType,
@@ -6135,6 +9978,36 @@ export const l_associationOfInformation = defineLink({
   description: "A relationship or association between two elements of  information.",
   many: { object: o_InformationType, metadata: { apiName: "associationOfInformation", displayName: "associationOfInformation" } },
   toMany: { object: o_InformationType, metadata: { apiName: "associationOfInformationInverse", displayName: "associationOfInformationInverse" } },
+});
+export const c_axesDescribedBy_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_axesDescribedBy,
+  toOne: i_Line,
+  displayName: "Place1",
+  description: "The Line in place1 of a axesDescribedBy tuple.",
+  required: false,
+});
+export const l_axesDescribedBy_place1 = defineLink({
+  apiName: "axesDescribedByPlace1",
+  description: "The Line in place1 of a axesDescribedBy tuple.",
+  one: { object: o_Line, metadata: { apiName: "axesDescribedByAsPlace1", displayName: "axesDescribedByAsPlace1" } },
+  toMany: { object: o_axesDescribedBy, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_axesDescribedBy_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_axesDescribedBy,
+  toOne: i_PositionReferenceFrame,
+  displayName: "Place2",
+  description: "The PositionReferenceFrame in place2 of a axesDescribedBy tuple.",
+  required: false,
+});
+export const l_axesDescribedBy_place2 = defineLink({
+  apiName: "axesDescribedByPlace2",
+  description: "The PositionReferenceFrame in place2 of a axesDescribedBy tuple.",
+  one: { object: o_PositionReferenceFrame, metadata: { apiName: "axesDescribedByAsPlace2", displayName: "axesDescribedByAsPlace2" } },
+  toMany: { object: o_axesDescribedBy, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_axesDescribedBy = defineInterfaceLinkConstraint({
   apiName: "axesDescribedBy",
@@ -6150,6 +10023,36 @@ export const l_axesDescribedBy = defineLink({
   many: { object: o_Line, metadata: { apiName: "axesDescribedBy", displayName: "axesDescribedBy" } },
   toMany: { object: o_PositionReferenceFrame, metadata: { apiName: "axesDescribedByInverse", displayName: "axesDescribedByInverse" } },
 });
+export const c_beforeAfter_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_beforeAfter,
+  toOne: i_Individual,
+  displayName: "Place1",
+  description: "The Individual in place1 of a beforeAfter tuple.",
+  required: false,
+});
+export const l_beforeAfter_place1 = defineLink({
+  apiName: "beforeAfterPlace1",
+  description: "The Individual in place1 of a beforeAfter tuple.",
+  one: { object: o_Individual, metadata: { apiName: "beforeAfterAsPlace1", displayName: "beforeAfterAsPlace1" } },
+  toMany: { object: o_beforeAfter, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_beforeAfter_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_beforeAfter,
+  toOne: i_Individual,
+  displayName: "Place2",
+  description: "The Individual in place2 of a beforeAfter tuple.",
+  required: false,
+});
+export const l_beforeAfter_place2 = defineLink({
+  apiName: "beforeAfterPlace2",
+  description: "The Individual in place2 of a beforeAfter tuple.",
+  one: { object: o_Individual, metadata: { apiName: "beforeAfterAsPlace2", displayName: "beforeAfterAsPlace2" } },
+  toMany: { object: o_beforeAfter, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_beforeAfter = defineInterfaceLinkConstraint({
   apiName: "beforeAfter",
   from: i_Individual,
@@ -6163,6 +10066,36 @@ export const l_beforeAfter = defineLink({
   description: "A couple that represents that the temporal extent end time for the individual in place 1 is less than temporal extent start time for the individual in place 2.",
   many: { object: o_Individual, metadata: { apiName: "beforeAfter", displayName: "beforeAfter" } },
   toMany: { object: o_Individual, metadata: { apiName: "beforeAfterInverse", displayName: "beforeAfterInverse" } },
+});
+export const c_capabilityOfPerformer_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_capabilityOfPerformer,
+  toOne: i_Capability,
+  displayName: "Place1",
+  description: "The Capability in place1 of a capabilityOfPerformer tuple.",
+  required: false,
+});
+export const l_capabilityOfPerformer_place1 = defineLink({
+  apiName: "capabilityOfPerformerPlace1",
+  description: "The Capability in place1 of a capabilityOfPerformer tuple.",
+  one: { object: o_Capability, metadata: { apiName: "capabilityOfPerformerAsPlace1", displayName: "capabilityOfPerformerAsPlace1" } },
+  toMany: { object: o_capabilityOfPerformer, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_capabilityOfPerformer_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_capabilityOfPerformer,
+  toOne: i_Performer,
+  displayName: "Place2",
+  description: "The Performer in place2 of a capabilityOfPerformer tuple.",
+  required: false,
+});
+export const l_capabilityOfPerformer_place2 = defineLink({
+  apiName: "capabilityOfPerformerPlace2",
+  description: "The Performer in place2 of a capabilityOfPerformer tuple.",
+  one: { object: o_Performer, metadata: { apiName: "capabilityOfPerformerAsPlace2", displayName: "capabilityOfPerformerAsPlace2" } },
+  toMany: { object: o_capabilityOfPerformer, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_capabilityOfPerformer = defineInterfaceLinkConstraint({
   apiName: "capabilityOfPerformer",
@@ -6178,6 +10111,36 @@ export const l_capabilityOfPerformer = defineLink({
   many: { object: o_Capability, metadata: { apiName: "capabilityOfPerformer", displayName: "capabilityOfPerformer" } },
   toMany: { object: o_Performer, metadata: { apiName: "capabilityOfPerformerInverse", displayName: "capabilityOfPerformerInverse" } },
 });
+export const c_classificationPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_classificationPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a classificationPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_classificationPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "classificationPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a classificationPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "classificationPartOfSecurityAttributesGroupAsPlace1", displayName: "classificationPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_classificationPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_classificationPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_classificationPartOfSecurityAttributesGroup,
+  toOne: i_Classification,
+  displayName: "Place2",
+  description: "The Classification in place2 of a classificationPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_classificationPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "classificationPartOfSecurityAttributesGroupPlace2",
+  description: "The Classification in place2 of a classificationPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_Classification, metadata: { apiName: "classificationPartOfSecurityAttributesGroupAsPlace2", displayName: "classificationPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_classificationPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_classificationPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "classificationPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6191,6 +10154,36 @@ export const l_classificationPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "classificationPartOfSecurityAttributesGroup", displayName: "classificationPartOfSecurityAttributesGroup" } },
   toMany: { object: o_Classification, metadata: { apiName: "classificationPartOfSecurityAttributesGroupInverse", displayName: "classificationPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_classificationReasonPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_classificationReasonPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a classificationReasonPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_classificationReasonPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "classificationReasonPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a classificationReasonPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "classificationReasonPartOfSecurityAttributesGroupAsPlace1", displayName: "classificationReasonPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_classificationReasonPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_classificationReasonPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_classificationReasonPartOfSecurityAttributesGroup,
+  toOne: i_ClassificationReason,
+  displayName: "Place2",
+  description: "The ClassificationReason in place2 of a classificationReasonPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_classificationReasonPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "classificationReasonPartOfSecurityAttributesGroupPlace2",
+  description: "The ClassificationReason in place2 of a classificationReasonPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_ClassificationReason, metadata: { apiName: "classificationReasonPartOfSecurityAttributesGroupAsPlace2", displayName: "classificationReasonPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_classificationReasonPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_classificationReasonPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "classificationReasonPartOfSecurityAttributesGroup",
@@ -6206,6 +10199,36 @@ export const l_classificationReasonPartOfSecurityAttributesGroup = defineLink({
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "classificationReasonPartOfSecurityAttributesGroup", displayName: "classificationReasonPartOfSecurityAttributesGroup" } },
   toMany: { object: o_ClassificationReason, metadata: { apiName: "classificationReasonPartOfSecurityAttributesGroupInverse", displayName: "classificationReasonPartOfSecurityAttributesGroupInverse" } },
 });
+export const c_classifiedByPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_classifiedByPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a classifiedByPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_classifiedByPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "classifiedByPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a classifiedByPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "classifiedByPartOfSecurityAttributesGroupAsPlace1", displayName: "classifiedByPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_classifiedByPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_classifiedByPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_classifiedByPartOfSecurityAttributesGroup,
+  toOne: i_ClassifiedBy,
+  displayName: "Place2",
+  description: "The ClassifiedBy in place2 of a classifiedByPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_classifiedByPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "classifiedByPartOfSecurityAttributesGroupPlace2",
+  description: "The ClassifiedBy in place2 of a classifiedByPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_ClassifiedBy, metadata: { apiName: "classifiedByPartOfSecurityAttributesGroupAsPlace2", displayName: "classifiedByPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_classifiedByPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_classifiedByPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "classifiedByPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6219,6 +10242,36 @@ export const l_classifiedByPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "classifiedByPartOfSecurityAttributesGroup", displayName: "classifiedByPartOfSecurityAttributesGroup" } },
   toMany: { object: o_ClassifiedBy, metadata: { apiName: "classifiedByPartOfSecurityAttributesGroupInverse", displayName: "classifiedByPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_coordinateCenterDescribedBy_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_coordinateCenterDescribedBy,
+  toOne: i_Point,
+  displayName: "Place1",
+  description: "The Point in place1 of a coordinateCenterDescribedBy tuple.",
+  required: false,
+});
+export const l_coordinateCenterDescribedBy_place1 = defineLink({
+  apiName: "coordinateCenterDescribedByPlace1",
+  description: "The Point in place1 of a coordinateCenterDescribedBy tuple.",
+  one: { object: o_Point, metadata: { apiName: "coordinateCenterDescribedByAsPlace1", displayName: "coordinateCenterDescribedByAsPlace1" } },
+  toMany: { object: o_coordinateCenterDescribedBy, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_coordinateCenterDescribedBy_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_coordinateCenterDescribedBy,
+  toOne: i_PositionReferenceFrame,
+  displayName: "Place2",
+  description: "The PositionReferenceFrame in place2 of a coordinateCenterDescribedBy tuple.",
+  required: false,
+});
+export const l_coordinateCenterDescribedBy_place2 = defineLink({
+  apiName: "coordinateCenterDescribedByPlace2",
+  description: "The PositionReferenceFrame in place2 of a coordinateCenterDescribedBy tuple.",
+  one: { object: o_PositionReferenceFrame, metadata: { apiName: "coordinateCenterDescribedByAsPlace2", displayName: "coordinateCenterDescribedByAsPlace2" } },
+  toMany: { object: o_coordinateCenterDescribedBy, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_coordinateCenterDescribedBy = defineInterfaceLinkConstraint({
   apiName: "coordinateCenterDescribedBy",
@@ -6234,6 +10287,36 @@ export const l_coordinateCenterDescribedBy = defineLink({
   many: { object: o_Point, metadata: { apiName: "coordinateCenterDescribedBy", displayName: "coordinateCenterDescribedBy" } },
   toMany: { object: o_PositionReferenceFrame, metadata: { apiName: "coordinateCenterDescribedByInverse", displayName: "coordinateCenterDescribedByInverse" } },
 });
+export const c_couple_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_couple,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a couple tuple.",
+  required: false,
+});
+export const l_couple_place1 = defineLink({
+  apiName: "couplePlace1",
+  description: "The Thing in place1 of a couple tuple.",
+  one: { object: o_Thing, metadata: { apiName: "coupleAsPlace1", displayName: "coupleAsPlace1" } },
+  toMany: { object: o_couple, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_couple_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_couple,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a couple tuple.",
+  required: false,
+});
+export const l_couple_place2 = defineLink({
+  apiName: "couplePlace2",
+  description: "The Thing in place2 of a couple tuple.",
+  one: { object: o_Thing, metadata: { apiName: "coupleAsPlace2", displayName: "coupleAsPlace2" } },
+  toMany: { object: o_couple, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_couple = defineInterfaceLinkConstraint({
   apiName: "couple",
   from: i_Thing,
@@ -6247,6 +10330,36 @@ export const l_couple = defineLink({
   description: "An ordered relationship (tuple) between two Things, i.e., that has two place positions.",
   many: { object: o_Thing, metadata: { apiName: "couple", displayName: "couple" } },
   toMany: { object: o_Thing, metadata: { apiName: "coupleInverse", displayName: "coupleInverse" } },
+});
+export const c_dateOfExemptedSourcePartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_dateOfExemptedSourcePartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a dateOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_dateOfExemptedSourcePartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a dateOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroupAsPlace1", displayName: "dateOfExemptedSourcePartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_dateOfExemptedSourcePartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_dateOfExemptedSourcePartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_dateOfExemptedSourcePartOfSecurityAttributesGroup,
+  toOne: i_DateOfExemptedSource,
+  displayName: "Place2",
+  description: "The DateOfExemptedSource in place2 of a dateOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_dateOfExemptedSourcePartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroupPlace2",
+  description: "The DateOfExemptedSource in place2 of a dateOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  one: { object: o_DateOfExemptedSource, metadata: { apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroupAsPlace2", displayName: "dateOfExemptedSourcePartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_dateOfExemptedSourcePartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_dateOfExemptedSourcePartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroup",
@@ -6262,6 +10375,36 @@ export const l_dateOfExemptedSourcePartOfSecurityAttributesGroup = defineLink({
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroup", displayName: "dateOfExemptedSourcePartOfSecurityAttributesGroup" } },
   toMany: { object: o_DateOfExemptedSource, metadata: { apiName: "dateOfExemptedSourcePartOfSecurityAttributesGroupInverse", displayName: "dateOfExemptedSourcePartOfSecurityAttributesGroupInverse" } },
 });
+export const c_declassDatePartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_declassDatePartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a declassDatePartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassDatePartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "declassDatePartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a declassDatePartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassDatePartOfSecurityAttributesGroupAsPlace1", displayName: "declassDatePartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_declassDatePartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_declassDatePartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_declassDatePartOfSecurityAttributesGroup,
+  toOne: i_DeclassDate,
+  displayName: "Place2",
+  description: "The DeclassDate in place2 of a declassDatePartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassDatePartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "declassDatePartOfSecurityAttributesGroupPlace2",
+  description: "The DeclassDate in place2 of a declassDatePartOfSecurityAttributesGroup tuple.",
+  one: { object: o_DeclassDate, metadata: { apiName: "declassDatePartOfSecurityAttributesGroupAsPlace2", displayName: "declassDatePartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_declassDatePartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_declassDatePartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "declassDatePartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6275,6 +10418,36 @@ export const l_declassDatePartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassDatePartOfSecurityAttributesGroup", displayName: "declassDatePartOfSecurityAttributesGroup" } },
   toMany: { object: o_DeclassDate, metadata: { apiName: "declassDatePartOfSecurityAttributesGroupInverse", displayName: "declassDatePartOfSecurityAttributesGroupInverse" } },
+});
+export const c_declassEventPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_declassEventPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a declassEventPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassEventPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "declassEventPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a declassEventPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassEventPartOfSecurityAttributesGroupAsPlace1", displayName: "declassEventPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_declassEventPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_declassEventPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_declassEventPartOfSecurityAttributesGroup,
+  toOne: i_DeclassEvent,
+  displayName: "Place2",
+  description: "The DeclassEvent in place2 of a declassEventPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassEventPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "declassEventPartOfSecurityAttributesGroupPlace2",
+  description: "The DeclassEvent in place2 of a declassEventPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_DeclassEvent, metadata: { apiName: "declassEventPartOfSecurityAttributesGroupAsPlace2", displayName: "declassEventPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_declassEventPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_declassEventPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "declassEventPartOfSecurityAttributesGroup",
@@ -6290,6 +10463,36 @@ export const l_declassEventPartOfSecurityAttributesGroup = defineLink({
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassEventPartOfSecurityAttributesGroup", displayName: "declassEventPartOfSecurityAttributesGroup" } },
   toMany: { object: o_DeclassEvent, metadata: { apiName: "declassEventPartOfSecurityAttributesGroupInverse", displayName: "declassEventPartOfSecurityAttributesGroupInverse" } },
 });
+export const c_declassExceptionPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_declassExceptionPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a declassExceptionPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassExceptionPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "declassExceptionPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a declassExceptionPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassExceptionPartOfSecurityAttributesGroupAsPlace1", displayName: "declassExceptionPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_declassExceptionPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_declassExceptionPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_declassExceptionPartOfSecurityAttributesGroup,
+  toOne: i_DeclassException,
+  displayName: "Place2",
+  description: "The DeclassException in place2 of a declassExceptionPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassExceptionPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "declassExceptionPartOfSecurityAttributesGroupPlace2",
+  description: "The DeclassException in place2 of a declassExceptionPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_DeclassException, metadata: { apiName: "declassExceptionPartOfSecurityAttributesGroupAsPlace2", displayName: "declassExceptionPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_declassExceptionPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_declassExceptionPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "declassExceptionPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6303,6 +10506,36 @@ export const l_declassExceptionPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassExceptionPartOfSecurityAttributesGroup", displayName: "declassExceptionPartOfSecurityAttributesGroup" } },
   toMany: { object: o_DeclassException, metadata: { apiName: "declassExceptionPartOfSecurityAttributesGroupInverse", displayName: "declassExceptionPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_declassManualReviewPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_declassManualReviewPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a declassManualReviewPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassManualReviewPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "declassManualReviewPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a declassManualReviewPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassManualReviewPartOfSecurityAttributesGroupAsPlace1", displayName: "declassManualReviewPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_declassManualReviewPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_declassManualReviewPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_declassManualReviewPartOfSecurityAttributesGroup,
+  toOne: i_DeclassManualReview,
+  displayName: "Place2",
+  description: "The DeclassManualReview in place2 of a declassManualReviewPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_declassManualReviewPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "declassManualReviewPartOfSecurityAttributesGroupPlace2",
+  description: "The DeclassManualReview in place2 of a declassManualReviewPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_DeclassManualReview, metadata: { apiName: "declassManualReviewPartOfSecurityAttributesGroupAsPlace2", displayName: "declassManualReviewPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_declassManualReviewPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_declassManualReviewPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "declassManualReviewPartOfSecurityAttributesGroup",
@@ -6318,6 +10551,36 @@ export const l_declassManualReviewPartOfSecurityAttributesGroup = defineLink({
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "declassManualReviewPartOfSecurityAttributesGroup", displayName: "declassManualReviewPartOfSecurityAttributesGroup" } },
   toMany: { object: o_DeclassManualReview, metadata: { apiName: "declassManualReviewPartOfSecurityAttributesGroupInverse", displayName: "declassManualReviewPartOfSecurityAttributesGroupInverse" } },
 });
+export const c_derivedFromPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_derivedFromPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a derivedFromPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_derivedFromPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "derivedFromPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a derivedFromPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "derivedFromPartOfSecurityAttributesGroupAsPlace1", displayName: "derivedFromPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_derivedFromPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_derivedFromPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_derivedFromPartOfSecurityAttributesGroup,
+  toOne: i_DerivedFrom,
+  displayName: "Place2",
+  description: "The DerivedFrom in place2 of a derivedFromPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_derivedFromPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "derivedFromPartOfSecurityAttributesGroupPlace2",
+  description: "The DerivedFrom in place2 of a derivedFromPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_DerivedFrom, metadata: { apiName: "derivedFromPartOfSecurityAttributesGroupAsPlace2", displayName: "derivedFromPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_derivedFromPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_derivedFromPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "derivedFromPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6331,6 +10594,36 @@ export const l_derivedFromPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "derivedFromPartOfSecurityAttributesGroup", displayName: "derivedFromPartOfSecurityAttributesGroup" } },
   toMany: { object: o_DerivedFrom, metadata: { apiName: "derivedFromPartOfSecurityAttributesGroupInverse", displayName: "derivedFromPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_describedBy_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_describedBy,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a describedBy tuple.",
+  required: false,
+});
+export const l_describedBy_place1 = defineLink({
+  apiName: "describedByPlace1",
+  description: "The Thing in place1 of a describedBy tuple.",
+  one: { object: o_Thing, metadata: { apiName: "describedByAsPlace1", displayName: "describedByAsPlace1" } },
+  toMany: { object: o_describedBy, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_describedBy_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_describedBy,
+  toOne: i_Information,
+  displayName: "Place2",
+  description: "The Information in place2 of a describedBy tuple.",
+  required: false,
+});
+export const l_describedBy_place2 = defineLink({
+  apiName: "describedByPlace2",
+  description: "The Information in place2 of a describedBy tuple.",
+  one: { object: o_Information, metadata: { apiName: "describedByAsPlace2", displayName: "describedByAsPlace2" } },
+  toMany: { object: o_describedBy, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_describedBy = defineInterfaceLinkConstraint({
   apiName: "describedBy",
@@ -6346,6 +10639,36 @@ export const l_describedBy = defineLink({
   many: { object: o_Thing, metadata: { apiName: "describedBy", displayName: "describedBy" } },
   toMany: { object: o_Information, metadata: { apiName: "describedByInverse", displayName: "describedByInverse" } },
 });
+export const c_descriptionSchemeInstance_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_descriptionSchemeInstance,
+  toOne: i_DescriptionScheme,
+  displayName: "Place1",
+  description: "The DescriptionScheme in place1 of a descriptionSchemeInstance tuple.",
+  required: false,
+});
+export const l_descriptionSchemeInstance_place1 = defineLink({
+  apiName: "descriptionSchemeInstancePlace1",
+  description: "The DescriptionScheme in place1 of a descriptionSchemeInstance tuple.",
+  one: { object: o_DescriptionScheme, metadata: { apiName: "descriptionSchemeInstanceAsPlace1", displayName: "descriptionSchemeInstanceAsPlace1" } },
+  toMany: { object: o_descriptionSchemeInstance, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_descriptionSchemeInstance_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_descriptionSchemeInstance,
+  toOne: i_Information,
+  displayName: "Place2",
+  description: "The Information in place2 of a descriptionSchemeInstance tuple.",
+  required: false,
+});
+export const l_descriptionSchemeInstance_place2 = defineLink({
+  apiName: "descriptionSchemeInstancePlace2",
+  description: "The Information in place2 of a descriptionSchemeInstance tuple.",
+  one: { object: o_Information, metadata: { apiName: "descriptionSchemeInstanceAsPlace2", displayName: "descriptionSchemeInstanceAsPlace2" } },
+  toMany: { object: o_descriptionSchemeInstance, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_descriptionSchemeInstance = defineInterfaceLinkConstraint({
   apiName: "descriptionSchemeInstance",
   from: i_DescriptionScheme,
@@ -6359,6 +10682,36 @@ export const l_descriptionSchemeInstance = defineLink({
   description: "A representationSchemeInstance that asserts a Description is a member of a DescriptionScheme.",
   many: { object: o_DescriptionScheme, metadata: { apiName: "descriptionSchemeInstance", displayName: "descriptionSchemeInstance" } },
   toMany: { object: o_Information, metadata: { apiName: "descriptionSchemeInstanceInverse", displayName: "descriptionSchemeInstanceInverse" } },
+});
+export const c_desireMeasure_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_desireMeasure,
+  toOne: i_MeasureOfDesire,
+  displayName: "Place1",
+  description: "The MeasureOfDesire in place1 of a desireMeasure tuple.",
+  required: false,
+});
+export const l_desireMeasure_place1 = defineLink({
+  apiName: "desireMeasurePlace1",
+  description: "The MeasureOfDesire in place1 of a desireMeasure tuple.",
+  one: { object: o_MeasureOfDesire, metadata: { apiName: "desireMeasureAsPlace1", displayName: "desireMeasureAsPlace1" } },
+  toMany: { object: o_desireMeasure, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_desireMeasure_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_desireMeasure,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a desireMeasure tuple.",
+  required: false,
+});
+export const l_desireMeasure_place2 = defineLink({
+  apiName: "desireMeasurePlace2",
+  description: "The Resource in place2 of a desireMeasure tuple.",
+  one: { object: o_Resource, metadata: { apiName: "desireMeasureAsPlace2", displayName: "desireMeasureAsPlace2" } },
+  toMany: { object: o_desireMeasure, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_desireMeasure = defineInterfaceLinkConstraint({
   apiName: "desireMeasure",
@@ -6374,6 +10727,36 @@ export const l_desireMeasure = defineLink({
   many: { object: o_MeasureOfDesire, metadata: { apiName: "desireMeasure", displayName: "desireMeasure" } },
   toMany: { object: o_Resource, metadata: { apiName: "desireMeasureInverse", displayName: "desireMeasureInverse" } },
 });
+export const c_desiredEffect_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_desiredEffect,
+  toOne: i_Resource,
+  displayName: "Place1",
+  description: "The Resource in place1 of a desiredEffect tuple.",
+  required: false,
+});
+export const l_desiredEffect_place1 = defineLink({
+  apiName: "desiredEffectPlace1",
+  description: "The Resource in place1 of a desiredEffect tuple.",
+  one: { object: o_Resource, metadata: { apiName: "desiredEffectAsPlace1", displayName: "desiredEffectAsPlace1" } },
+  toMany: { object: o_desiredEffect, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_desiredEffect_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_desiredEffect,
+  toOne: i_Performer,
+  displayName: "Place2",
+  description: "The Performer in place2 of a desiredEffect tuple.",
+  required: false,
+});
+export const l_desiredEffect_place2 = defineLink({
+  apiName: "desiredEffectPlace2",
+  description: "The Performer in place2 of a desiredEffect tuple.",
+  one: { object: o_Performer, metadata: { apiName: "desiredEffectAsPlace2", displayName: "desiredEffectAsPlace2" } },
+  toMany: { object: o_desiredEffect, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_desiredEffect = defineInterfaceLinkConstraint({
   apiName: "desiredEffect",
   from: i_Resource,
@@ -6387,6 +10770,36 @@ export const l_desiredEffect = defineLink({
   description: "A desired state of a Resource",
   many: { object: o_Resource, metadata: { apiName: "desiredEffect", displayName: "desiredEffect" } },
   toMany: { object: o_Performer, metadata: { apiName: "desiredEffectInverse", displayName: "desiredEffectInverse" } },
+});
+export const c_desiredEffectDirectsActivity_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_desiredEffectDirectsActivity,
+  toOne: i_Resource,
+  displayName: "Place1",
+  description: "The Resource in place1 of a desiredEffectDirectsActivity tuple.",
+  required: false,
+});
+export const l_desiredEffectDirectsActivity_place1 = defineLink({
+  apiName: "desiredEffectDirectsActivityPlace1",
+  description: "The Resource in place1 of a desiredEffectDirectsActivity tuple.",
+  one: { object: o_Resource, metadata: { apiName: "desiredEffectDirectsActivityAsPlace1", displayName: "desiredEffectDirectsActivityAsPlace1" } },
+  toMany: { object: o_desiredEffectDirectsActivity, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_desiredEffectDirectsActivity_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_desiredEffectDirectsActivity,
+  toOne: i_Activity,
+  displayName: "Place2",
+  description: "The Activity in place2 of a desiredEffectDirectsActivity tuple.",
+  required: false,
+});
+export const l_desiredEffectDirectsActivity_place2 = defineLink({
+  apiName: "desiredEffectDirectsActivityPlace2",
+  description: "The Activity in place2 of a desiredEffectDirectsActivity tuple.",
+  one: { object: o_Activity, metadata: { apiName: "desiredEffectDirectsActivityAsPlace2", displayName: "desiredEffectDirectsActivityAsPlace2" } },
+  toMany: { object: o_desiredEffectDirectsActivity, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_desiredEffectDirectsActivity = defineInterfaceLinkConstraint({
   apiName: "desiredEffectDirectsActivity",
@@ -6402,6 +10815,36 @@ export const l_desiredEffectDirectsActivity = defineLink({
   many: { object: o_Resource, metadata: { apiName: "desiredEffectDirectsActivity", displayName: "desiredEffectDirectsActivity" } },
   toMany: { object: o_Activity, metadata: { apiName: "desiredEffectDirectsActivityInverse", displayName: "desiredEffectDirectsActivityInverse" } },
 });
+export const c_desiredEffectIsRealizedByProjectType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_desiredEffectIsRealizedByProjectType,
+  toOne: i_ProjectType,
+  displayName: "Place1",
+  description: "The ProjectType in place1 of a desiredEffectIsRealizedByProjectType tuple.",
+  required: false,
+});
+export const l_desiredEffectIsRealizedByProjectType_place1 = defineLink({
+  apiName: "desiredEffectIsRealizedByProjectTypePlace1",
+  description: "The ProjectType in place1 of a desiredEffectIsRealizedByProjectType tuple.",
+  one: { object: o_ProjectType, metadata: { apiName: "desiredEffectIsRealizedByProjectTypeAsPlace1", displayName: "desiredEffectIsRealizedByProjectTypeAsPlace1" } },
+  toMany: { object: o_desiredEffectIsRealizedByProjectType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_desiredEffectIsRealizedByProjectType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_desiredEffectIsRealizedByProjectType,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a desiredEffectIsRealizedByProjectType tuple.",
+  required: false,
+});
+export const l_desiredEffectIsRealizedByProjectType_place2 = defineLink({
+  apiName: "desiredEffectIsRealizedByProjectTypePlace2",
+  description: "The Resource in place2 of a desiredEffectIsRealizedByProjectType tuple.",
+  one: { object: o_Resource, metadata: { apiName: "desiredEffectIsRealizedByProjectTypeAsPlace2", displayName: "desiredEffectIsRealizedByProjectTypeAsPlace2" } },
+  toMany: { object: o_desiredEffectIsRealizedByProjectType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_desiredEffectIsRealizedByProjectType = defineInterfaceLinkConstraint({
   apiName: "desiredEffectIsRealizedByProjectType",
   from: i_ProjectType,
@@ -6415,6 +10858,36 @@ export const l_desiredEffectIsRealizedByProjectType = defineLink({
   description: "The couple that represents how a desired effect is realized by a project type",
   many: { object: o_ProjectType, metadata: { apiName: "desiredEffectIsRealizedByProjectType", displayName: "desiredEffectIsRealizedByProjectType" } },
   toMany: { object: o_Resource, metadata: { apiName: "desiredEffectIsRealizedByProjectTypeInverse", displayName: "desiredEffectIsRealizedByProjectTypeInverse" } },
+});
+export const c_desiredEffectOfCapability_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_desiredEffectOfCapability,
+  toOne: i_Capability,
+  displayName: "Place1",
+  description: "The Capability in place1 of a desiredEffectOfCapability tuple.",
+  required: false,
+});
+export const l_desiredEffectOfCapability_place1 = defineLink({
+  apiName: "desiredEffectOfCapabilityPlace1",
+  description: "The Capability in place1 of a desiredEffectOfCapability tuple.",
+  one: { object: o_Capability, metadata: { apiName: "desiredEffectOfCapabilityAsPlace1", displayName: "desiredEffectOfCapabilityAsPlace1" } },
+  toMany: { object: o_desiredEffectOfCapability, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_desiredEffectOfCapability_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_desiredEffectOfCapability,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a desiredEffectOfCapability tuple.",
+  required: false,
+});
+export const l_desiredEffectOfCapability_place2 = defineLink({
+  apiName: "desiredEffectOfCapabilityPlace2",
+  description: "The Resource in place2 of a desiredEffectOfCapability tuple.",
+  one: { object: o_Resource, metadata: { apiName: "desiredEffectOfCapabilityAsPlace2", displayName: "desiredEffectOfCapabilityAsPlace2" } },
+  toMany: { object: o_desiredEffectOfCapability, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_desiredEffectOfCapability = defineInterfaceLinkConstraint({
   apiName: "desiredEffectOfCapability",
@@ -6430,6 +10903,36 @@ export const l_desiredEffectOfCapability = defineLink({
   many: { object: o_Capability, metadata: { apiName: "desiredEffectOfCapability", displayName: "desiredEffectOfCapability" } },
   toMany: { object: o_Resource, metadata: { apiName: "desiredEffectOfCapabilityInverse", displayName: "desiredEffectOfCapabilityInverse" } },
 });
+export const c_disseminationControlsPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_disseminationControlsPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a disseminationControlsPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_disseminationControlsPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "disseminationControlsPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a disseminationControlsPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "disseminationControlsPartOfSecurityAttributesGroupAsPlace1", displayName: "disseminationControlsPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_disseminationControlsPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_disseminationControlsPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_disseminationControlsPartOfSecurityAttributesGroup,
+  toOne: i_DisseminationControls,
+  displayName: "Place2",
+  description: "The DisseminationControls in place2 of a disseminationControlsPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_disseminationControlsPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "disseminationControlsPartOfSecurityAttributesGroupPlace2",
+  description: "The DisseminationControls in place2 of a disseminationControlsPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_DisseminationControls, metadata: { apiName: "disseminationControlsPartOfSecurityAttributesGroupAsPlace2", displayName: "disseminationControlsPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_disseminationControlsPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_disseminationControlsPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "disseminationControlsPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6443,6 +10946,36 @@ export const l_disseminationControlsPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "disseminationControlsPartOfSecurityAttributesGroup", displayName: "disseminationControlsPartOfSecurityAttributesGroup" } },
   toMany: { object: o_DisseminationControls, metadata: { apiName: "disseminationControlsPartOfSecurityAttributesGroupInverse", displayName: "disseminationControlsPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_effectMeasure_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_effectMeasure,
+  toOne: i_MeasureOfEffect,
+  displayName: "Place1",
+  description: "The MeasureOfEffect in place1 of a effectMeasure tuple.",
+  required: false,
+});
+export const l_effectMeasure_place1 = defineLink({
+  apiName: "effectMeasurePlace1",
+  description: "The MeasureOfEffect in place1 of a effectMeasure tuple.",
+  one: { object: o_MeasureOfEffect, metadata: { apiName: "effectMeasureAsPlace1", displayName: "effectMeasureAsPlace1" } },
+  toMany: { object: o_effectMeasure, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_effectMeasure_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_effectMeasure,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a effectMeasure tuple.",
+  required: false,
+});
+export const l_effectMeasure_place2 = defineLink({
+  apiName: "effectMeasurePlace2",
+  description: "The Resource in place2 of a effectMeasure tuple.",
+  one: { object: o_Resource, metadata: { apiName: "effectMeasureAsPlace2", displayName: "effectMeasureAsPlace2" } },
+  toMany: { object: o_effectMeasure, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_effectMeasure = defineInterfaceLinkConstraint({
   apiName: "effectMeasure",
@@ -6458,6 +10991,80 @@ export const l_effectMeasure = defineLink({
   many: { object: o_MeasureOfEffect, metadata: { apiName: "effectMeasure", displayName: "effectMeasure" } },
   toMany: { object: o_Resource, metadata: { apiName: "effectMeasureInverse", displayName: "effectMeasureInverse" } },
 });
+export const c_endBoundary_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_endBoundary,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a endBoundary tuple.",
+  required: false,
+});
+export const l_endBoundary_place1 = defineLink({
+  apiName: "endBoundaryPlace1",
+  description: "The Thing in place1 of a endBoundary tuple.",
+  one: { object: o_Thing, metadata: { apiName: "endBoundaryAsPlace1", displayName: "endBoundaryAsPlace1" } },
+  toMany: { object: o_endBoundary, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_endBoundary_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_endBoundary,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a endBoundary tuple.",
+  required: false,
+});
+export const l_endBoundary_place2 = defineLink({
+  apiName: "endBoundaryPlace2",
+  description: "The Thing in place2 of a endBoundary tuple.",
+  one: { object: o_Thing, metadata: { apiName: "endBoundaryAsPlace2", displayName: "endBoundaryAsPlace2" } },
+  toMany: { object: o_endBoundary, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_endBoundary = defineInterfaceLinkConstraint({
+  apiName: "endBoundary",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "endBoundary",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_endBoundary = defineLink({
+  apiName: "endBoundary",
+  description: "A temporal whole part couple that relates the temporal boundary to the whole. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "endBoundary", displayName: "endBoundary" } },
+  toMany: { object: o_Thing, metadata: { apiName: "endBoundaryInverse", displayName: "endBoundaryInverse" } },
+});
+export const c_facilityPartOfSite_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_facilityPartOfSite,
+  toOne: i_Site,
+  displayName: "Place1",
+  description: "The Site in place1 of a facilityPartOfSite tuple.",
+  required: false,
+});
+export const l_facilityPartOfSite_place1 = defineLink({
+  apiName: "facilityPartOfSitePlace1",
+  description: "The Site in place1 of a facilityPartOfSite tuple.",
+  one: { object: o_Site, metadata: { apiName: "facilityPartOfSiteAsPlace1", displayName: "facilityPartOfSiteAsPlace1" } },
+  toMany: { object: o_facilityPartOfSite, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_facilityPartOfSite_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_facilityPartOfSite,
+  toOne: i_Facility,
+  displayName: "Place2",
+  description: "The Facility in place2 of a facilityPartOfSite tuple.",
+  required: false,
+});
+export const l_facilityPartOfSite_place2 = defineLink({
+  apiName: "facilityPartOfSitePlace2",
+  description: "The Facility in place2 of a facilityPartOfSite tuple.",
+  one: { object: o_Facility, metadata: { apiName: "facilityPartOfSiteAsPlace2", displayName: "facilityPartOfSiteAsPlace2" } },
+  toMany: { object: o_facilityPartOfSite, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_facilityPartOfSite = defineInterfaceLinkConstraint({
   apiName: "facilityPartOfSite",
   from: i_Site,
@@ -6471,6 +11078,36 @@ export const l_facilityPartOfSite = defineLink({
   description: "A whole part association between a Facility (part) and the Site (whole) in which it resides.",
   many: { object: o_Site, metadata: { apiName: "facilityPartOfSite", displayName: "facilityPartOfSite" } },
   toMany: { object: o_Facility, metadata: { apiName: "facilityPartOfSiteInverse", displayName: "facilityPartOfSiteInverse" } },
+});
+export const c_individualPersonRolePartOfIndividualPerformer_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_individualPersonRolePartOfIndividualPerformer,
+  toOne: i_IndividualPerformer,
+  displayName: "Place1",
+  description: "The IndividualPerformer in place1 of a individualPersonRolePartOfIndividualPerformer tuple.",
+  required: false,
+});
+export const l_individualPersonRolePartOfIndividualPerformer_place1 = defineLink({
+  apiName: "individualPersonRolePartOfIndividualPerformerPlace1",
+  description: "The IndividualPerformer in place1 of a individualPersonRolePartOfIndividualPerformer tuple.",
+  one: { object: o_IndividualPerformer, metadata: { apiName: "individualPersonRolePartOfIndividualPerformerAsPlace1", displayName: "individualPersonRolePartOfIndividualPerformerAsPlace1" } },
+  toMany: { object: o_individualPersonRolePartOfIndividualPerformer, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_individualPersonRolePartOfIndividualPerformer_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_individualPersonRolePartOfIndividualPerformer,
+  toOne: i_IndividualPersonRole,
+  displayName: "Place2",
+  description: "The IndividualPersonRole in place2 of a individualPersonRolePartOfIndividualPerformer tuple.",
+  required: false,
+});
+export const l_individualPersonRolePartOfIndividualPerformer_place2 = defineLink({
+  apiName: "individualPersonRolePartOfIndividualPerformerPlace2",
+  description: "The IndividualPersonRole in place2 of a individualPersonRolePartOfIndividualPerformer tuple.",
+  one: { object: o_IndividualPersonRole, metadata: { apiName: "individualPersonRolePartOfIndividualPerformerAsPlace2", displayName: "individualPersonRolePartOfIndividualPerformerAsPlace2" } },
+  toMany: { object: o_individualPersonRolePartOfIndividualPerformer, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_individualPersonRolePartOfIndividualPerformer = defineInterfaceLinkConstraint({
   apiName: "individualPersonRolePartOfIndividualPerformer",
@@ -6486,6 +11123,36 @@ export const l_individualPersonRolePartOfIndividualPerformer = defineLink({
   many: { object: o_IndividualPerformer, metadata: { apiName: "individualPersonRolePartOfIndividualPerformer", displayName: "individualPersonRolePartOfIndividualPerformer" } },
   toMany: { object: o_IndividualPersonRole, metadata: { apiName: "individualPersonRolePartOfIndividualPerformerInverse", displayName: "individualPersonRolePartOfIndividualPerformerInverse" } },
 });
+export const c_individualResourceInLocation_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_individualResourceInLocation,
+  toOne: i_Location,
+  displayName: "Place1",
+  description: "The Location in place1 of a individualResourceInLocation tuple.",
+  required: false,
+});
+export const l_individualResourceInLocation_place1 = defineLink({
+  apiName: "individualResourceInLocationPlace1",
+  description: "The Location in place1 of a individualResourceInLocation tuple.",
+  one: { object: o_Location, metadata: { apiName: "individualResourceInLocationAsPlace1", displayName: "individualResourceInLocationAsPlace1" } },
+  toMany: { object: o_individualResourceInLocation, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_individualResourceInLocation_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_individualResourceInLocation,
+  toOne: i_IndividualResource,
+  displayName: "Place2",
+  description: "The IndividualResource in place2 of a individualResourceInLocation tuple.",
+  required: false,
+});
+export const l_individualResourceInLocation_place2 = defineLink({
+  apiName: "individualResourceInLocationPlace2",
+  description: "The IndividualResource in place2 of a individualResourceInLocation tuple.",
+  one: { object: o_IndividualResource, metadata: { apiName: "individualResourceInLocationAsPlace2", displayName: "individualResourceInLocationAsPlace2" } },
+  toMany: { object: o_individualResourceInLocation, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_individualResourceInLocation = defineInterfaceLinkConstraint({
   apiName: "individualResourceInLocation",
   from: i_Location,
@@ -6499,6 +11166,80 @@ export const l_individualResourceInLocation = defineLink({
   description: "A wholePart that asserts an IndividualResourceState is in a Location",
   many: { object: o_Location, metadata: { apiName: "individualResourceInLocation", displayName: "individualResourceInLocation" } },
   toMany: { object: o_IndividualResource, metadata: { apiName: "individualResourceInLocationInverse", displayName: "individualResourceInLocationInverse" } },
+});
+export const c_informationPedigree_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_informationPedigree,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a informationPedigree tuple.",
+  required: false,
+});
+export const l_informationPedigree_place1 = defineLink({
+  apiName: "informationPedigreePlace1",
+  description: "The Thing in place1 of a informationPedigree tuple.",
+  one: { object: o_Thing, metadata: { apiName: "informationPedigreeAsPlace1", displayName: "informationPedigreeAsPlace1" } },
+  toMany: { object: o_informationPedigree, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_informationPedigree_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_informationPedigree,
+  toOne: i_PedigreeInformation,
+  displayName: "Place2",
+  description: "The PedigreeInformation in place2 of a informationPedigree tuple.",
+  required: false,
+});
+export const l_informationPedigree_place2 = defineLink({
+  apiName: "informationPedigreePlace2",
+  description: "The PedigreeInformation in place2 of a informationPedigree tuple.",
+  one: { object: o_PedigreeInformation, metadata: { apiName: "informationPedigreeAsPlace2", displayName: "informationPedigreeAsPlace2" } },
+  toMany: { object: o_informationPedigree, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_informationPedigree = defineInterfaceLinkConstraint({
+  apiName: "informationPedigree",
+  from: i_Thing,
+  toMany: i_PedigreeInformation,
+  displayName: "informationPedigree",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_informationPedigree = defineLink({
+  apiName: "informationPedigree",
+  description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "informationPedigree", displayName: "informationPedigree" } },
+  toMany: { object: o_PedigreeInformation, metadata: { apiName: "informationPedigreeInverse", displayName: "informationPedigreeInverse" } },
+});
+export const c_jointAction_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_jointAction,
+  toOne: i_Activity,
+  displayName: "Place1",
+  description: "The Activity in place1 of a jointAction tuple.",
+  required: false,
+});
+export const l_jointAction_place1 = defineLink({
+  apiName: "jointActionPlace1",
+  description: "The Activity in place1 of a jointAction tuple.",
+  one: { object: o_Activity, metadata: { apiName: "jointActionAsPlace1", displayName: "jointActionAsPlace1" } },
+  toMany: { object: o_jointAction, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_jointAction_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_jointAction,
+  toOne: i_Activity,
+  displayName: "Place2",
+  description: "The Activity in place2 of a jointAction tuple.",
+  required: false,
+});
+export const l_jointAction_place2 = defineLink({
+  apiName: "jointActionPlace2",
+  description: "The Activity in place2 of a jointAction tuple.",
+  one: { object: o_Activity, metadata: { apiName: "jointActionAsPlace2", displayName: "jointActionAsPlace2" } },
+  toMany: { object: o_jointAction, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_jointAction = defineInterfaceLinkConstraint({
   apiName: "jointAction",
@@ -6514,6 +11255,36 @@ export const l_jointAction = defineLink({
   many: { object: o_Activity, metadata: { apiName: "jointAction", displayName: "jointAction" } },
   toMany: { object: o_Activity, metadata: { apiName: "jointActionInverse", displayName: "jointActionInverse" } },
 });
+export const c_linePartOfPlanarSurface_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_linePartOfPlanarSurface,
+  toOne: i_PlanarSurface,
+  displayName: "Place1",
+  description: "The PlanarSurface in place1 of a linePartOfPlanarSurface tuple.",
+  required: false,
+});
+export const l_linePartOfPlanarSurface_place1 = defineLink({
+  apiName: "linePartOfPlanarSurfacePlace1",
+  description: "The PlanarSurface in place1 of a linePartOfPlanarSurface tuple.",
+  one: { object: o_PlanarSurface, metadata: { apiName: "linePartOfPlanarSurfaceAsPlace1", displayName: "linePartOfPlanarSurfaceAsPlace1" } },
+  toMany: { object: o_linePartOfPlanarSurface, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_linePartOfPlanarSurface_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_linePartOfPlanarSurface,
+  toOne: i_Line,
+  displayName: "Place2",
+  description: "The Line in place2 of a linePartOfPlanarSurface tuple.",
+  required: false,
+});
+export const l_linePartOfPlanarSurface_place2 = defineLink({
+  apiName: "linePartOfPlanarSurfacePlace2",
+  description: "The Line in place2 of a linePartOfPlanarSurface tuple.",
+  one: { object: o_Line, metadata: { apiName: "linePartOfPlanarSurfaceAsPlace2", displayName: "linePartOfPlanarSurfaceAsPlace2" } },
+  toMany: { object: o_linePartOfPlanarSurface, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_linePartOfPlanarSurface = defineInterfaceLinkConstraint({
   apiName: "linePartOfPlanarSurface",
   from: i_PlanarSurface,
@@ -6527,6 +11298,36 @@ export const l_linePartOfPlanarSurface = defineLink({
   description: "A couple that represents the whole part relationship between Line and PlanarSurface",
   many: { object: o_PlanarSurface, metadata: { apiName: "linePartOfPlanarSurface", displayName: "linePartOfPlanarSurface" } },
   toMany: { object: o_Line, metadata: { apiName: "linePartOfPlanarSurfaceInverse", displayName: "linePartOfPlanarSurfaceInverse" } },
+});
+export const c_locationNamedByAddress_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_locationNamedByAddress,
+  toOne: i_Location,
+  displayName: "Place1",
+  description: "The Location in place1 of a locationNamedByAddress tuple.",
+  required: false,
+});
+export const l_locationNamedByAddress_place1 = defineLink({
+  apiName: "locationNamedByAddressPlace1",
+  description: "The Location in place1 of a locationNamedByAddress tuple.",
+  one: { object: o_Location, metadata: { apiName: "locationNamedByAddressAsPlace1", displayName: "locationNamedByAddressAsPlace1" } },
+  toMany: { object: o_locationNamedByAddress, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_locationNamedByAddress_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_locationNamedByAddress,
+  toOne: i_Address,
+  displayName: "Place2",
+  description: "The Address in place2 of a locationNamedByAddress tuple.",
+  required: false,
+});
+export const l_locationNamedByAddress_place2 = defineLink({
+  apiName: "locationNamedByAddressPlace2",
+  description: "The Address in place2 of a locationNamedByAddress tuple.",
+  one: { object: o_Address, metadata: { apiName: "locationNamedByAddressAsPlace2", displayName: "locationNamedByAddressAsPlace2" } },
+  toMany: { object: o_locationNamedByAddress, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_locationNamedByAddress = defineInterfaceLinkConstraint({
   apiName: "locationNamedByAddress",
@@ -6542,6 +11343,36 @@ export const l_locationNamedByAddress = defineLink({
   many: { object: o_Location, metadata: { apiName: "locationNamedByAddress", displayName: "locationNamedByAddress" } },
   toMany: { object: o_Address, metadata: { apiName: "locationNamedByAddressInverse", displayName: "locationNamedByAddressInverse" } },
 });
+export const c_materielPartOfPerformer_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_materielPartOfPerformer,
+  toOne: i_Performer,
+  displayName: "Place1",
+  description: "The Performer in place1 of a materielPartOfPerformer tuple.",
+  required: false,
+});
+export const l_materielPartOfPerformer_place1 = defineLink({
+  apiName: "materielPartOfPerformerPlace1",
+  description: "The Performer in place1 of a materielPartOfPerformer tuple.",
+  one: { object: o_Performer, metadata: { apiName: "materielPartOfPerformerAsPlace1", displayName: "materielPartOfPerformerAsPlace1" } },
+  toMany: { object: o_materielPartOfPerformer, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_materielPartOfPerformer_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_materielPartOfPerformer,
+  toOne: i_Materiel,
+  displayName: "Place2",
+  description: "The Materiel in place2 of a materielPartOfPerformer tuple.",
+  required: false,
+});
+export const l_materielPartOfPerformer_place2 = defineLink({
+  apiName: "materielPartOfPerformerPlace2",
+  description: "The Materiel in place2 of a materielPartOfPerformer tuple.",
+  one: { object: o_Materiel, metadata: { apiName: "materielPartOfPerformerAsPlace2", displayName: "materielPartOfPerformerAsPlace2" } },
+  toMany: { object: o_materielPartOfPerformer, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_materielPartOfPerformer = defineInterfaceLinkConstraint({
   apiName: "materielPartOfPerformer",
   from: i_Performer,
@@ -6555,6 +11386,80 @@ export const l_materielPartOfPerformer = defineLink({
   description: "A whole-part association between a Performer (whole) and the Materiel parts of the Performer.  (A Performer can have Personnel Type, System, Service, and Organizational components.)",
   many: { object: o_Performer, metadata: { apiName: "materielPartOfPerformer", displayName: "materielPartOfPerformer" } },
   toMany: { object: o_Materiel, metadata: { apiName: "materielPartOfPerformerInverse", displayName: "materielPartOfPerformerInverse" } },
+});
+export const c_measureOfIndividual_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfIndividual,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfIndividual tuple.",
+  required: false,
+});
+export const l_measureOfIndividual_place1 = defineLink({
+  apiName: "measureOfIndividualPlace1",
+  description: "The Measure in place1 of a measureOfIndividual tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfIndividualAsPlace1", displayName: "measureOfIndividualAsPlace1" } },
+  toMany: { object: o_measureOfIndividual, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfIndividual_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfIndividual,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a measureOfIndividual tuple.",
+  required: false,
+});
+export const l_measureOfIndividual_place2 = defineLink({
+  apiName: "measureOfIndividualPlace2",
+  description: "The Thing in place2 of a measureOfIndividual tuple.",
+  one: { object: o_Thing, metadata: { apiName: "measureOfIndividualAsPlace2", displayName: "measureOfIndividualAsPlace2" } },
+  toMany: { object: o_measureOfIndividual, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_measureOfIndividual = defineInterfaceLinkConstraint({
+  apiName: "measureOfIndividual",
+  from: i_Measure,
+  toMany: i_Thing,
+  displayName: "measureOfIndividual",
+  description: "A propertyOfIndividual that asserts an Individual is an instance of a Measure - i.e. the Individual \"has\" a property corresponding to the Measure.\n\nExamples:\n\nA laptop weighing 2.2kg\nA car travelling between 40 and 50 km/h [OSDK: place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_measureOfIndividual = defineLink({
+  apiName: "measureOfIndividual",
+  description: "A propertyOfIndividual that asserts an Individual is an instance of a Measure - i.e. the Individual \"has\" a property corresponding to the Measure.\n\nExamples:\n\nA laptop weighing 2.2kg\nA car travelling between 40 and 50 km/h [OSDK: place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Measure, metadata: { apiName: "measureOfIndividual", displayName: "measureOfIndividual" } },
+  toMany: { object: o_Thing, metadata: { apiName: "measureOfIndividualInverse", displayName: "measureOfIndividualInverse" } },
+});
+export const c_measureOfIndividualEndBoundary_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfIndividualEndBoundary,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfIndividualEndBoundary tuple.",
+  required: false,
+});
+export const l_measureOfIndividualEndBoundary_place1 = defineLink({
+  apiName: "measureOfIndividualEndBoundaryPlace1",
+  description: "The Measure in place1 of a measureOfIndividualEndBoundary tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfIndividualEndBoundaryAsPlace1", displayName: "measureOfIndividualEndBoundaryAsPlace1" } },
+  toMany: { object: o_measureOfIndividualEndBoundary, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfIndividualEndBoundary_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfIndividualEndBoundary,
+  toOne: i_Individual,
+  displayName: "Place2",
+  description: "The Individual in place2 of a measureOfIndividualEndBoundary tuple.",
+  required: false,
+});
+export const l_measureOfIndividualEndBoundary_place2 = defineLink({
+  apiName: "measureOfIndividualEndBoundaryPlace2",
+  description: "The Individual in place2 of a measureOfIndividualEndBoundary tuple.",
+  one: { object: o_Individual, metadata: { apiName: "measureOfIndividualEndBoundaryAsPlace2", displayName: "measureOfIndividualEndBoundaryAsPlace2" } },
+  toMany: { object: o_measureOfIndividualEndBoundary, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_measureOfIndividualEndBoundary = defineInterfaceLinkConstraint({
   apiName: "measureOfIndividualEndBoundary",
@@ -6570,6 +11475,36 @@ export const l_measureOfIndividualEndBoundary = defineLink({
   many: { object: o_Measure, metadata: { apiName: "measureOfIndividualEndBoundary", displayName: "measureOfIndividualEndBoundary" } },
   toMany: { object: o_Individual, metadata: { apiName: "measureOfIndividualEndBoundaryInverse", displayName: "measureOfIndividualEndBoundaryInverse" } },
 });
+export const c_measureOfIndividualPoint_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfIndividualPoint,
+  toOne: i_Point,
+  displayName: "Place1",
+  description: "The Point in place1 of a measureOfIndividualPoint tuple.",
+  required: false,
+});
+export const l_measureOfIndividualPoint_place1 = defineLink({
+  apiName: "measureOfIndividualPointPlace1",
+  description: "The Point in place1 of a measureOfIndividualPoint tuple.",
+  one: { object: o_Point, metadata: { apiName: "measureOfIndividualPointAsPlace1", displayName: "measureOfIndividualPointAsPlace1" } },
+  toMany: { object: o_measureOfIndividualPoint, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfIndividualPoint_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfIndividualPoint,
+  toOne: i_Measure,
+  displayName: "Place2",
+  description: "The Measure in place2 of a measureOfIndividualPoint tuple.",
+  required: false,
+});
+export const l_measureOfIndividualPoint_place2 = defineLink({
+  apiName: "measureOfIndividualPointPlace2",
+  description: "The Measure in place2 of a measureOfIndividualPoint tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfIndividualPointAsPlace2", displayName: "measureOfIndividualPointAsPlace2" } },
+  toMany: { object: o_measureOfIndividualPoint, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_measureOfIndividualPoint = defineInterfaceLinkConstraint({
   apiName: "measureOfIndividualPoint",
   from: i_Point,
@@ -6583,6 +11518,36 @@ export const l_measureOfIndividualPoint = defineLink({
   description: "Point is a member of Measure",
   many: { object: o_Point, metadata: { apiName: "measureOfIndividualPoint", displayName: "measureOfIndividualPoint" } },
   toMany: { object: o_Measure, metadata: { apiName: "measureOfIndividualPointInverse", displayName: "measureOfIndividualPointInverse" } },
+});
+export const c_measureOfIndividualStartBoundary_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfIndividualStartBoundary,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfIndividualStartBoundary tuple.",
+  required: false,
+});
+export const l_measureOfIndividualStartBoundary_place1 = defineLink({
+  apiName: "measureOfIndividualStartBoundaryPlace1",
+  description: "The Measure in place1 of a measureOfIndividualStartBoundary tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfIndividualStartBoundaryAsPlace1", displayName: "measureOfIndividualStartBoundaryAsPlace1" } },
+  toMany: { object: o_measureOfIndividualStartBoundary, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfIndividualStartBoundary_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfIndividualStartBoundary,
+  toOne: i_Individual,
+  displayName: "Place2",
+  description: "The Individual in place2 of a measureOfIndividualStartBoundary tuple.",
+  required: false,
+});
+export const l_measureOfIndividualStartBoundary_place2 = defineLink({
+  apiName: "measureOfIndividualStartBoundaryPlace2",
+  description: "The Individual in place2 of a measureOfIndividualStartBoundary tuple.",
+  one: { object: o_Individual, metadata: { apiName: "measureOfIndividualStartBoundaryAsPlace2", displayName: "measureOfIndividualStartBoundaryAsPlace2" } },
+  toMany: { object: o_measureOfIndividualStartBoundary, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_measureOfIndividualStartBoundary = defineInterfaceLinkConstraint({
   apiName: "measureOfIndividualStartBoundary",
@@ -6598,6 +11563,80 @@ export const l_measureOfIndividualStartBoundary = defineLink({
   many: { object: o_Measure, metadata: { apiName: "measureOfIndividualStartBoundary", displayName: "measureOfIndividualStartBoundary" } },
   toMany: { object: o_Individual, metadata: { apiName: "measureOfIndividualStartBoundaryInverse", displayName: "measureOfIndividualStartBoundaryInverse" } },
 });
+export const c_measureOfType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfType,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfType tuple.",
+  required: false,
+});
+export const l_measureOfType_place1 = defineLink({
+  apiName: "measureOfTypePlace1",
+  description: "The Measure in place1 of a measureOfType tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeAsPlace1", displayName: "measureOfTypeAsPlace1" } },
+  toMany: { object: o_measureOfType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfType,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a measureOfType tuple.",
+  required: false,
+});
+export const l_measureOfType_place2 = defineLink({
+  apiName: "measureOfTypePlace2",
+  description: "The Thing in place2 of a measureOfType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "measureOfTypeAsPlace2", displayName: "measureOfTypeAsPlace2" } },
+  toMany: { object: o_measureOfType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_measureOfType = defineInterfaceLinkConstraint({
+  apiName: "measureOfType",
+  from: i_Measure,
+  toMany: i_Thing,
+  displayName: "measureOfType",
+  description: "A propertyOfType that asserts an IndividualType is a subtype of a Measure - i.e. it asserts all members of the Individual type have a property corresponding to the Measure \n\nExamples:\n\nAll Porsche 911 2.2S have a mass between 900 and 960 kg\nAll atoms of mercury have an atomic weight of 200.59 &thinsp;g·mol&minus;1 [OSDK: place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_measureOfType = defineLink({
+  apiName: "measureOfType",
+  description: "A propertyOfType that asserts an IndividualType is a subtype of a Measure - i.e. it asserts all members of the Individual type have a property corresponding to the Measure \n\nExamples:\n\nAll Porsche 911 2.2S have a mass between 900 and 960 kg\nAll atoms of mercury have an atomic weight of 200.59 &thinsp;g·mol&minus;1 [OSDK: place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Measure, metadata: { apiName: "measureOfType", displayName: "measureOfType" } },
+  toMany: { object: o_Thing, metadata: { apiName: "measureOfTypeInverse", displayName: "measureOfTypeInverse" } },
+});
+export const c_measureOfTypeActivity_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfTypeActivity,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfTypeActivity tuple.",
+  required: false,
+});
+export const l_measureOfTypeActivity_place1 = defineLink({
+  apiName: "measureOfTypeActivityPlace1",
+  description: "The Measure in place1 of a measureOfTypeActivity tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeActivityAsPlace1", displayName: "measureOfTypeActivityAsPlace1" } },
+  toMany: { object: o_measureOfTypeActivity, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfTypeActivity_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfTypeActivity,
+  toOne: i_Activity,
+  displayName: "Place2",
+  description: "The Activity in place2 of a measureOfTypeActivity tuple.",
+  required: false,
+});
+export const l_measureOfTypeActivity_place2 = defineLink({
+  apiName: "measureOfTypeActivityPlace2",
+  description: "The Activity in place2 of a measureOfTypeActivity tuple.",
+  one: { object: o_Activity, metadata: { apiName: "measureOfTypeActivityAsPlace2", displayName: "measureOfTypeActivityAsPlace2" } },
+  toMany: { object: o_measureOfTypeActivity, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_measureOfTypeActivity = defineInterfaceLinkConstraint({
   apiName: "measureOfTypeActivity",
   from: i_Measure,
@@ -6611,6 +11650,36 @@ export const l_measureOfTypeActivity = defineLink({
   description: "A measureOfType that relates an Activity to a Measure",
   many: { object: o_Measure, metadata: { apiName: "measureOfTypeActivity", displayName: "measureOfTypeActivity" } },
   toMany: { object: o_Activity, metadata: { apiName: "measureOfTypeActivityInverse", displayName: "measureOfTypeActivityInverse" } },
+});
+export const c_measureOfTypeCondition_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfTypeCondition,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfTypeCondition tuple.",
+  required: false,
+});
+export const l_measureOfTypeCondition_place1 = defineLink({
+  apiName: "measureOfTypeConditionPlace1",
+  description: "The Measure in place1 of a measureOfTypeCondition tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeConditionAsPlace1", displayName: "measureOfTypeConditionAsPlace1" } },
+  toMany: { object: o_measureOfTypeCondition, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfTypeCondition_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfTypeCondition,
+  toOne: i_Condition,
+  displayName: "Place2",
+  description: "The Condition in place2 of a measureOfTypeCondition tuple.",
+  required: false,
+});
+export const l_measureOfTypeCondition_place2 = defineLink({
+  apiName: "measureOfTypeConditionPlace2",
+  description: "The Condition in place2 of a measureOfTypeCondition tuple.",
+  one: { object: o_Condition, metadata: { apiName: "measureOfTypeConditionAsPlace2", displayName: "measureOfTypeConditionAsPlace2" } },
+  toMany: { object: o_measureOfTypeCondition, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_measureOfTypeCondition = defineInterfaceLinkConstraint({
   apiName: "measureOfTypeCondition",
@@ -6626,6 +11695,36 @@ export const l_measureOfTypeCondition = defineLink({
   many: { object: o_Measure, metadata: { apiName: "measureOfTypeCondition", displayName: "measureOfTypeCondition" } },
   toMany: { object: o_Condition, metadata: { apiName: "measureOfTypeConditionInverse", displayName: "measureOfTypeConditionInverse" } },
 });
+export const c_measureOfTypeEndBoundaryType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfTypeEndBoundaryType,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfTypeEndBoundaryType tuple.",
+  required: false,
+});
+export const l_measureOfTypeEndBoundaryType_place1 = defineLink({
+  apiName: "measureOfTypeEndBoundaryTypePlace1",
+  description: "The Measure in place1 of a measureOfTypeEndBoundaryType tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeEndBoundaryTypeAsPlace1", displayName: "measureOfTypeEndBoundaryTypeAsPlace1" } },
+  toMany: { object: o_measureOfTypeEndBoundaryType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfTypeEndBoundaryType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfTypeEndBoundaryType,
+  toOne: i_IndividualType,
+  displayName: "Place2",
+  description: "The IndividualType in place2 of a measureOfTypeEndBoundaryType tuple.",
+  required: false,
+});
+export const l_measureOfTypeEndBoundaryType_place2 = defineLink({
+  apiName: "measureOfTypeEndBoundaryTypePlace2",
+  description: "The IndividualType in place2 of a measureOfTypeEndBoundaryType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "measureOfTypeEndBoundaryTypeAsPlace2", displayName: "measureOfTypeEndBoundaryTypeAsPlace2" } },
+  toMany: { object: o_measureOfTypeEndBoundaryType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_measureOfTypeEndBoundaryType = defineInterfaceLinkConstraint({
   apiName: "measureOfTypeEndBoundaryType",
   from: i_Measure,
@@ -6639,6 +11738,36 @@ export const l_measureOfTypeEndBoundaryType = defineLink({
   description: "endBoundaryType is a member of Measure",
   many: { object: o_Measure, metadata: { apiName: "measureOfTypeEndBoundaryType", displayName: "measureOfTypeEndBoundaryType" } },
   toMany: { object: o_IndividualType, metadata: { apiName: "measureOfTypeEndBoundaryTypeInverse", displayName: "measureOfTypeEndBoundaryTypeInverse" } },
+});
+export const c_measureOfTypeProjectType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfTypeProjectType,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfTypeProjectType tuple.",
+  required: false,
+});
+export const l_measureOfTypeProjectType_place1 = defineLink({
+  apiName: "measureOfTypeProjectTypePlace1",
+  description: "The Measure in place1 of a measureOfTypeProjectType tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeProjectTypeAsPlace1", displayName: "measureOfTypeProjectTypeAsPlace1" } },
+  toMany: { object: o_measureOfTypeProjectType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfTypeProjectType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfTypeProjectType,
+  toOne: i_ProjectType,
+  displayName: "Place2",
+  description: "The ProjectType in place2 of a measureOfTypeProjectType tuple.",
+  required: false,
+});
+export const l_measureOfTypeProjectType_place2 = defineLink({
+  apiName: "measureOfTypeProjectTypePlace2",
+  description: "The ProjectType in place2 of a measureOfTypeProjectType tuple.",
+  one: { object: o_ProjectType, metadata: { apiName: "measureOfTypeProjectTypeAsPlace2", displayName: "measureOfTypeProjectTypeAsPlace2" } },
+  toMany: { object: o_measureOfTypeProjectType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_measureOfTypeProjectType = defineInterfaceLinkConstraint({
   apiName: "measureOfTypeProjectType",
@@ -6654,6 +11783,36 @@ export const l_measureOfTypeProjectType = defineLink({
   many: { object: o_Measure, metadata: { apiName: "measureOfTypeProjectType", displayName: "measureOfTypeProjectType" } },
   toMany: { object: o_ProjectType, metadata: { apiName: "measureOfTypeProjectTypeInverse", displayName: "measureOfTypeProjectTypeInverse" } },
 });
+export const c_measureOfTypeResource_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfTypeResource,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfTypeResource tuple.",
+  required: false,
+});
+export const l_measureOfTypeResource_place1 = defineLink({
+  apiName: "measureOfTypeResourcePlace1",
+  description: "The Measure in place1 of a measureOfTypeResource tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeResourceAsPlace1", displayName: "measureOfTypeResourceAsPlace1" } },
+  toMany: { object: o_measureOfTypeResource, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfTypeResource_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfTypeResource,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a measureOfTypeResource tuple.",
+  required: false,
+});
+export const l_measureOfTypeResource_place2 = defineLink({
+  apiName: "measureOfTypeResourcePlace2",
+  description: "The Resource in place2 of a measureOfTypeResource tuple.",
+  one: { object: o_Resource, metadata: { apiName: "measureOfTypeResourceAsPlace2", displayName: "measureOfTypeResourceAsPlace2" } },
+  toMany: { object: o_measureOfTypeResource, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_measureOfTypeResource = defineInterfaceLinkConstraint({
   apiName: "measureOfTypeResource",
   from: i_Measure,
@@ -6667,6 +11826,36 @@ export const l_measureOfTypeResource = defineLink({
   description: "ResourceType is a member of Measure",
   many: { object: o_Measure, metadata: { apiName: "measureOfTypeResource", displayName: "measureOfTypeResource" } },
   toMany: { object: o_Resource, metadata: { apiName: "measureOfTypeResourceInverse", displayName: "measureOfTypeResourceInverse" } },
+});
+export const c_measureOfTypeStartBoundaryType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfTypeStartBoundaryType,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfTypeStartBoundaryType tuple.",
+  required: false,
+});
+export const l_measureOfTypeStartBoundaryType_place1 = defineLink({
+  apiName: "measureOfTypeStartBoundaryTypePlace1",
+  description: "The Measure in place1 of a measureOfTypeStartBoundaryType tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeStartBoundaryTypeAsPlace1", displayName: "measureOfTypeStartBoundaryTypeAsPlace1" } },
+  toMany: { object: o_measureOfTypeStartBoundaryType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfTypeStartBoundaryType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfTypeStartBoundaryType,
+  toOne: i_IndividualType,
+  displayName: "Place2",
+  description: "The IndividualType in place2 of a measureOfTypeStartBoundaryType tuple.",
+  required: false,
+});
+export const l_measureOfTypeStartBoundaryType_place2 = defineLink({
+  apiName: "measureOfTypeStartBoundaryTypePlace2",
+  description: "The IndividualType in place2 of a measureOfTypeStartBoundaryType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "measureOfTypeStartBoundaryTypeAsPlace2", displayName: "measureOfTypeStartBoundaryTypeAsPlace2" } },
+  toMany: { object: o_measureOfTypeStartBoundaryType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_measureOfTypeStartBoundaryType = defineInterfaceLinkConstraint({
   apiName: "measureOfTypeStartBoundaryType",
@@ -6682,6 +11871,36 @@ export const l_measureOfTypeStartBoundaryType = defineLink({
   many: { object: o_Measure, metadata: { apiName: "measureOfTypeStartBoundaryType", displayName: "measureOfTypeStartBoundaryType" } },
   toMany: { object: o_IndividualType, metadata: { apiName: "measureOfTypeStartBoundaryTypeInverse", displayName: "measureOfTypeStartBoundaryTypeInverse" } },
 });
+export const c_measureOfTypeWholePartType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureOfTypeWholePartType,
+  toOne: i_Measure,
+  displayName: "Place1",
+  description: "The Measure in place1 of a measureOfTypeWholePartType tuple.",
+  required: false,
+});
+export const l_measureOfTypeWholePartType_place1 = defineLink({
+  apiName: "measureOfTypeWholePartTypePlace1",
+  description: "The Measure in place1 of a measureOfTypeWholePartType tuple.",
+  one: { object: o_Measure, metadata: { apiName: "measureOfTypeWholePartTypeAsPlace1", displayName: "measureOfTypeWholePartTypeAsPlace1" } },
+  toMany: { object: o_measureOfTypeWholePartType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureOfTypeWholePartType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureOfTypeWholePartType,
+  toOne: i_WholePartType,
+  displayName: "Place2",
+  description: "The WholePartType in place2 of a measureOfTypeWholePartType tuple.",
+  required: false,
+});
+export const l_measureOfTypeWholePartType_place2 = defineLink({
+  apiName: "measureOfTypeWholePartTypePlace2",
+  description: "The WholePartType in place2 of a measureOfTypeWholePartType tuple.",
+  one: { object: o_WholePartType, metadata: { apiName: "measureOfTypeWholePartTypeAsPlace2", displayName: "measureOfTypeWholePartTypeAsPlace2" } },
+  toMany: { object: o_measureOfTypeWholePartType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_measureOfTypeWholePartType = defineInterfaceLinkConstraint({
   apiName: "measureOfTypeWholePartType",
   from: i_Measure,
@@ -6695,6 +11914,36 @@ export const l_measureOfTypeWholePartType = defineLink({
   description: "wholePart is a member of Measure",
   many: { object: o_Measure, metadata: { apiName: "measureOfTypeWholePartType", displayName: "measureOfTypeWholePartType" } },
   toMany: { object: o_WholePartType, metadata: { apiName: "measureOfTypeWholePartTypeInverse", displayName: "measureOfTypeWholePartTypeInverse" } },
+});
+export const c_measureTypeApplicableToActivity_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureTypeApplicableToActivity,
+  toOne: i_MeasureType,
+  displayName: "Place1",
+  description: "The MeasureType in place1 of a measureTypeApplicableToActivity tuple.",
+  required: false,
+});
+export const l_measureTypeApplicableToActivity_place1 = defineLink({
+  apiName: "measureTypeApplicableToActivityPlace1",
+  description: "The MeasureType in place1 of a measureTypeApplicableToActivity tuple.",
+  one: { object: o_MeasureType, metadata: { apiName: "measureTypeApplicableToActivityAsPlace1", displayName: "measureTypeApplicableToActivityAsPlace1" } },
+  toMany: { object: o_measureTypeApplicableToActivity, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureTypeApplicableToActivity_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureTypeApplicableToActivity,
+  toOne: i_Activity,
+  displayName: "Place2",
+  description: "The Activity in place2 of a measureTypeApplicableToActivity tuple.",
+  required: false,
+});
+export const l_measureTypeApplicableToActivity_place2 = defineLink({
+  apiName: "measureTypeApplicableToActivityPlace2",
+  description: "The Activity in place2 of a measureTypeApplicableToActivity tuple.",
+  one: { object: o_Activity, metadata: { apiName: "measureTypeApplicableToActivityAsPlace2", displayName: "measureTypeApplicableToActivityAsPlace2" } },
+  toMany: { object: o_measureTypeApplicableToActivity, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_measureTypeApplicableToActivity = defineInterfaceLinkConstraint({
   apiName: "measureTypeApplicableToActivity",
@@ -6710,6 +11959,124 @@ export const l_measureTypeApplicableToActivity = defineLink({
   many: { object: o_MeasureType, metadata: { apiName: "measureTypeApplicableToActivity", displayName: "measureTypeApplicableToActivity" } },
   toMany: { object: o_Activity, metadata: { apiName: "measureTypeApplicableToActivityInverse", displayName: "measureTypeApplicableToActivityInverse" } },
 });
+export const c_measureableSkillOfPersonRoleType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_measureableSkillOfPersonRoleType,
+  toOne: i_MeasureableSkill,
+  displayName: "Place1",
+  description: "The MeasureableSkill in place1 of a measureableSkillOfPersonRoleType tuple.",
+  required: false,
+});
+export const l_measureableSkillOfPersonRoleType_place1 = defineLink({
+  apiName: "measureableSkillOfPersonRoleTypePlace1",
+  description: "The MeasureableSkill in place1 of a measureableSkillOfPersonRoleType tuple.",
+  one: { object: o_MeasureableSkill, metadata: { apiName: "measureableSkillOfPersonRoleTypeAsPlace1", displayName: "measureableSkillOfPersonRoleTypeAsPlace1" } },
+  toMany: { object: o_measureableSkillOfPersonRoleType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_measureableSkillOfPersonRoleType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_measureableSkillOfPersonRoleType,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a measureableSkillOfPersonRoleType tuple.",
+  required: false,
+});
+export const l_measureableSkillOfPersonRoleType_place2 = defineLink({
+  apiName: "measureableSkillOfPersonRoleTypePlace2",
+  description: "The Thing in place2 of a measureableSkillOfPersonRoleType tuple.",
+  one: { object: o_Thing, metadata: { apiName: "measureableSkillOfPersonRoleTypeAsPlace2", displayName: "measureableSkillOfPersonRoleTypeAsPlace2" } },
+  toMany: { object: o_measureableSkillOfPersonRoleType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_measureableSkillOfPersonRoleType = defineInterfaceLinkConstraint({
+  apiName: "measureableSkillOfPersonRoleType",
+  from: i_MeasureableSkill,
+  toMany: i_Thing,
+  displayName: "measureableSkillOfPersonRoleType",
+  description: "skillPartOfPersonRoleType is a member of Measure [OSDK: place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_measureableSkillOfPersonRoleType = defineLink({
+  apiName: "measureableSkillOfPersonRoleType",
+  description: "skillPartOfPersonRoleType is a member of Measure [OSDK: place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_MeasureableSkill, metadata: { apiName: "measureableSkillOfPersonRoleType", displayName: "measureableSkillOfPersonRoleType" } },
+  toMany: { object: o_Thing, metadata: { apiName: "measureableSkillOfPersonRoleTypeInverse", displayName: "measureableSkillOfPersonRoleTypeInverse" } },
+});
+export const c_namedBy_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_namedBy,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a namedBy tuple.",
+  required: false,
+});
+export const l_namedBy_place1 = defineLink({
+  apiName: "namedByPlace1",
+  description: "The Thing in place1 of a namedBy tuple.",
+  one: { object: o_Thing, metadata: { apiName: "namedByAsPlace1", displayName: "namedByAsPlace1" } },
+  toMany: { object: o_namedBy, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_namedBy_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_namedBy,
+  toOne: i_Name,
+  displayName: "Place2",
+  description: "The Name in place2 of a namedBy tuple.",
+  required: false,
+});
+export const l_namedBy_place2 = defineLink({
+  apiName: "namedByPlace2",
+  description: "The Name in place2 of a namedBy tuple.",
+  one: { object: o_Name, metadata: { apiName: "namedByAsPlace2", displayName: "namedByAsPlace2" } },
+  toMany: { object: o_namedBy, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_namedBy = defineInterfaceLinkConstraint({
+  apiName: "namedBy",
+  from: i_Thing,
+  toMany: i_Name,
+  displayName: "namedBy",
+  description: "A couple that asserts that a Name describes a Thing. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_namedBy = defineLink({
+  apiName: "namedBy",
+  description: "A couple that asserts that a Name describes a Thing. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "namedBy", displayName: "namedBy" } },
+  toMany: { object: o_Name, metadata: { apiName: "namedByInverse", displayName: "namedByInverse" } },
+});
+export const c_namingSchemeInstance_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_namingSchemeInstance,
+  toOne: i_NamingScheme,
+  displayName: "Place1",
+  description: "The NamingScheme in place1 of a namingSchemeInstance tuple.",
+  required: false,
+});
+export const l_namingSchemeInstance_place1 = defineLink({
+  apiName: "namingSchemeInstancePlace1",
+  description: "The NamingScheme in place1 of a namingSchemeInstance tuple.",
+  one: { object: o_NamingScheme, metadata: { apiName: "namingSchemeInstanceAsPlace1", displayName: "namingSchemeInstanceAsPlace1" } },
+  toMany: { object: o_namingSchemeInstance, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_namingSchemeInstance_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_namingSchemeInstance,
+  toOne: i_Name,
+  displayName: "Place2",
+  description: "The Name in place2 of a namingSchemeInstance tuple.",
+  required: false,
+});
+export const l_namingSchemeInstance_place2 = defineLink({
+  apiName: "namingSchemeInstancePlace2",
+  description: "The Name in place2 of a namingSchemeInstance tuple.",
+  one: { object: o_Name, metadata: { apiName: "namingSchemeInstanceAsPlace2", displayName: "namingSchemeInstanceAsPlace2" } },
+  toMany: { object: o_namingSchemeInstance, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_namingSchemeInstance = defineInterfaceLinkConstraint({
   apiName: "namingSchemeInstance",
   from: i_NamingScheme,
@@ -6723,6 +12090,36 @@ export const l_namingSchemeInstance = defineLink({
   description: "A representationSchemeInstance that asserts a Name is a member of a NamingScheme.",
   many: { object: o_NamingScheme, metadata: { apiName: "namingSchemeInstance", displayName: "namingSchemeInstance" } },
   toMany: { object: o_Name, metadata: { apiName: "namingSchemeInstanceInverse", displayName: "namingSchemeInstanceInverse" } },
+});
+export const c_nonICmarkingsPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_nonICmarkingsPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a nonICmarkingsPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_nonICmarkingsPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "nonICmarkingsPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a nonICmarkingsPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "nonICmarkingsPartOfSecurityAttributesGroupAsPlace1", displayName: "nonICmarkingsPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_nonICmarkingsPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_nonICmarkingsPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_nonICmarkingsPartOfSecurityAttributesGroup,
+  toOne: i_NonICmarkings,
+  displayName: "Place2",
+  description: "The NonICmarkings in place2 of a nonICmarkingsPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_nonICmarkingsPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "nonICmarkingsPartOfSecurityAttributesGroupPlace2",
+  description: "The NonICmarkings in place2 of a nonICmarkingsPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_NonICmarkings, metadata: { apiName: "nonICmarkingsPartOfSecurityAttributesGroupAsPlace2", displayName: "nonICmarkingsPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_nonICmarkingsPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_nonICmarkingsPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "nonICmarkingsPartOfSecurityAttributesGroup",
@@ -6738,6 +12135,80 @@ export const l_nonICmarkingsPartOfSecurityAttributesGroup = defineLink({
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "nonICmarkingsPartOfSecurityAttributesGroup", displayName: "nonICmarkingsPartOfSecurityAttributesGroup" } },
   toMany: { object: o_NonICmarkings, metadata: { apiName: "nonICmarkingsPartOfSecurityAttributesGroupInverse", displayName: "nonICmarkingsPartOfSecurityAttributesGroupInverse" } },
 });
+export const c_overlap_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_overlap,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a overlap tuple.",
+  required: false,
+});
+export const l_overlap_place1 = defineLink({
+  apiName: "overlapPlace1",
+  description: "The Thing in place1 of a overlap tuple.",
+  one: { object: o_Thing, metadata: { apiName: "overlapAsPlace1", displayName: "overlapAsPlace1" } },
+  toMany: { object: o_overlap, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_overlap_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_overlap,
+  toOne: i_Individual,
+  displayName: "Place2",
+  description: "The Individual in place2 of a overlap tuple.",
+  required: false,
+});
+export const l_overlap_place2 = defineLink({
+  apiName: "overlapPlace2",
+  description: "The Individual in place2 of a overlap tuple.",
+  one: { object: o_Individual, metadata: { apiName: "overlapAsPlace2", displayName: "overlapAsPlace2" } },
+  toMany: { object: o_overlap, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_overlap = defineInterfaceLinkConstraint({
+  apiName: "overlap",
+  from: i_Thing,
+  toMany: i_Individual,
+  displayName: "overlap",
+  description: "A couple of wholePart couples where the part in each couple is the same. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_overlap = defineLink({
+  apiName: "overlap",
+  description: "A couple of wholePart couples where the part in each couple is the same. [OSDK: place1 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "overlap", displayName: "overlap" } },
+  toMany: { object: o_Individual, metadata: { apiName: "overlapInverse", displayName: "overlapInverse" } },
+});
+export const c_ownerProducerPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_ownerProducerPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a ownerProducerPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_ownerProducerPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "ownerProducerPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a ownerProducerPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "ownerProducerPartOfSecurityAttributesGroupAsPlace1", displayName: "ownerProducerPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_ownerProducerPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_ownerProducerPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_ownerProducerPartOfSecurityAttributesGroup,
+  toOne: i_OwnerProducer,
+  displayName: "Place2",
+  description: "The OwnerProducer in place2 of a ownerProducerPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_ownerProducerPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "ownerProducerPartOfSecurityAttributesGroupPlace2",
+  description: "The OwnerProducer in place2 of a ownerProducerPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_OwnerProducer, metadata: { apiName: "ownerProducerPartOfSecurityAttributesGroupAsPlace2", displayName: "ownerProducerPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_ownerProducerPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_ownerProducerPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "ownerProducerPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6751,6 +12222,36 @@ export const l_ownerProducerPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "ownerProducerPartOfSecurityAttributesGroup", displayName: "ownerProducerPartOfSecurityAttributesGroup" } },
   toMany: { object: o_OwnerProducer, metadata: { apiName: "ownerProducerPartOfSecurityAttributesGroupInverse", displayName: "ownerProducerPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_partiesToAnAgreement_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_partiesToAnAgreement,
+  toOne: i_Performer,
+  displayName: "Place1",
+  description: "The Performer in place1 of a partiesToAnAgreement tuple.",
+  required: false,
+});
+export const l_partiesToAnAgreement_place1 = defineLink({
+  apiName: "partiesToAnAgreementPlace1",
+  description: "The Performer in place1 of a partiesToAnAgreement tuple.",
+  one: { object: o_Performer, metadata: { apiName: "partiesToAnAgreementAsPlace1", displayName: "partiesToAnAgreementAsPlace1" } },
+  toMany: { object: o_partiesToAnAgreement, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_partiesToAnAgreement_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_partiesToAnAgreement,
+  toOne: i_Agreement,
+  displayName: "Place2",
+  description: "The Agreement in place2 of a partiesToAnAgreement tuple.",
+  required: false,
+});
+export const l_partiesToAnAgreement_place2 = defineLink({
+  apiName: "partiesToAnAgreementPlace2",
+  description: "The Agreement in place2 of a partiesToAnAgreement tuple.",
+  one: { object: o_Agreement, metadata: { apiName: "partiesToAnAgreementAsPlace2", displayName: "partiesToAnAgreementAsPlace2" } },
+  toMany: { object: o_partiesToAnAgreement, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_partiesToAnAgreement = defineInterfaceLinkConstraint({
   apiName: "partiesToAnAgreement",
@@ -6766,6 +12267,36 @@ export const l_partiesToAnAgreement = defineLink({
   many: { object: o_Performer, metadata: { apiName: "partiesToAnAgreement", displayName: "partiesToAnAgreement" } },
   toMany: { object: o_Agreement, metadata: { apiName: "partiesToAnAgreementInverse", displayName: "partiesToAnAgreementInverse" } },
 });
+export const c_personRoleTypePartOfPerformer_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_personRoleTypePartOfPerformer,
+  toOne: i_Performer,
+  displayName: "Place1",
+  description: "The Performer in place1 of a personRoleTypePartOfPerformer tuple.",
+  required: false,
+});
+export const l_personRoleTypePartOfPerformer_place1 = defineLink({
+  apiName: "personRoleTypePartOfPerformerPlace1",
+  description: "The Performer in place1 of a personRoleTypePartOfPerformer tuple.",
+  one: { object: o_Performer, metadata: { apiName: "personRoleTypePartOfPerformerAsPlace1", displayName: "personRoleTypePartOfPerformerAsPlace1" } },
+  toMany: { object: o_personRoleTypePartOfPerformer, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_personRoleTypePartOfPerformer_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_personRoleTypePartOfPerformer,
+  toOne: i_PersonRoleType,
+  displayName: "Place2",
+  description: "The PersonRoleType in place2 of a personRoleTypePartOfPerformer tuple.",
+  required: false,
+});
+export const l_personRoleTypePartOfPerformer_place2 = defineLink({
+  apiName: "personRoleTypePartOfPerformerPlace2",
+  description: "The PersonRoleType in place2 of a personRoleTypePartOfPerformer tuple.",
+  one: { object: o_PersonRoleType, metadata: { apiName: "personRoleTypePartOfPerformerAsPlace2", displayName: "personRoleTypePartOfPerformerAsPlace2" } },
+  toMany: { object: o_personRoleTypePartOfPerformer, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_personRoleTypePartOfPerformer = defineInterfaceLinkConstraint({
   apiName: "personRoleTypePartOfPerformer",
   from: i_Performer,
@@ -6779,6 +12310,36 @@ export const l_personRoleTypePartOfPerformer = defineLink({
   description: "A wholePart between a PersonRoleType and a Performer in which it performs",
   many: { object: o_Performer, metadata: { apiName: "personRoleTypePartOfPerformer", displayName: "personRoleTypePartOfPerformer" } },
   toMany: { object: o_PersonRoleType, metadata: { apiName: "personRoleTypePartOfPerformerInverse", displayName: "personRoleTypePartOfPerformerInverse" } },
+});
+export const c_pointPartOfLine_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_pointPartOfLine,
+  toOne: i_Line,
+  displayName: "Place1",
+  description: "The Line in place1 of a pointPartOfLine tuple.",
+  required: false,
+});
+export const l_pointPartOfLine_place1 = defineLink({
+  apiName: "pointPartOfLinePlace1",
+  description: "The Line in place1 of a pointPartOfLine tuple.",
+  one: { object: o_Line, metadata: { apiName: "pointPartOfLineAsPlace1", displayName: "pointPartOfLineAsPlace1" } },
+  toMany: { object: o_pointPartOfLine, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_pointPartOfLine_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_pointPartOfLine,
+  toOne: i_Point,
+  displayName: "Place2",
+  description: "The Point in place2 of a pointPartOfLine tuple.",
+  required: false,
+});
+export const l_pointPartOfLine_place2 = defineLink({
+  apiName: "pointPartOfLinePlace2",
+  description: "The Point in place2 of a pointPartOfLine tuple.",
+  one: { object: o_Point, metadata: { apiName: "pointPartOfLineAsPlace2", displayName: "pointPartOfLineAsPlace2" } },
+  toMany: { object: o_pointPartOfLine, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_pointPartOfLine = defineInterfaceLinkConstraint({
   apiName: "pointPartOfLine",
@@ -6794,6 +12355,36 @@ export const l_pointPartOfLine = defineLink({
   many: { object: o_Line, metadata: { apiName: "pointPartOfLine", displayName: "pointPartOfLine" } },
   toMany: { object: o_Point, metadata: { apiName: "pointPartOfLineInverse", displayName: "pointPartOfLineInverse" } },
 });
+export const c_pointPartOfPlanarSurface_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_pointPartOfPlanarSurface,
+  toOne: i_PlanarSurface,
+  displayName: "Place1",
+  description: "The PlanarSurface in place1 of a pointPartOfPlanarSurface tuple.",
+  required: false,
+});
+export const l_pointPartOfPlanarSurface_place1 = defineLink({
+  apiName: "pointPartOfPlanarSurfacePlace1",
+  description: "The PlanarSurface in place1 of a pointPartOfPlanarSurface tuple.",
+  one: { object: o_PlanarSurface, metadata: { apiName: "pointPartOfPlanarSurfaceAsPlace1", displayName: "pointPartOfPlanarSurfaceAsPlace1" } },
+  toMany: { object: o_pointPartOfPlanarSurface, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_pointPartOfPlanarSurface_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_pointPartOfPlanarSurface,
+  toOne: i_Point,
+  displayName: "Place2",
+  description: "The Point in place2 of a pointPartOfPlanarSurface tuple.",
+  required: false,
+});
+export const l_pointPartOfPlanarSurface_place2 = defineLink({
+  apiName: "pointPartOfPlanarSurfacePlace2",
+  description: "The Point in place2 of a pointPartOfPlanarSurface tuple.",
+  one: { object: o_Point, metadata: { apiName: "pointPartOfPlanarSurfaceAsPlace2", displayName: "pointPartOfPlanarSurfaceAsPlace2" } },
+  toMany: { object: o_pointPartOfPlanarSurface, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_pointPartOfPlanarSurface = defineInterfaceLinkConstraint({
   apiName: "pointPartOfPlanarSurface",
   from: i_PlanarSurface,
@@ -6807,6 +12398,36 @@ export const l_pointPartOfPlanarSurface = defineLink({
   description: "A couple that represents the whole part relationship between a planar surface and a point",
   many: { object: o_PlanarSurface, metadata: { apiName: "pointPartOfPlanarSurface", displayName: "pointPartOfPlanarSurface" } },
   toMany: { object: o_Point, metadata: { apiName: "pointPartOfPlanarSurfaceInverse", displayName: "pointPartOfPlanarSurfaceInverse" } },
+});
+export const c_portPartOfPerformer_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_portPartOfPerformer,
+  toOne: i_Performer,
+  displayName: "Place1",
+  description: "The Performer in place1 of a portPartOfPerformer tuple.",
+  required: false,
+});
+export const l_portPartOfPerformer_place1 = defineLink({
+  apiName: "portPartOfPerformerPlace1",
+  description: "The Performer in place1 of a portPartOfPerformer tuple.",
+  one: { object: o_Performer, metadata: { apiName: "portPartOfPerformerAsPlace1", displayName: "portPartOfPerformerAsPlace1" } },
+  toMany: { object: o_portPartOfPerformer, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_portPartOfPerformer_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_portPartOfPerformer,
+  toOne: i_Port,
+  displayName: "Place2",
+  description: "The Port in place2 of a portPartOfPerformer tuple.",
+  required: false,
+});
+export const l_portPartOfPerformer_place2 = defineLink({
+  apiName: "portPartOfPerformerPlace2",
+  description: "The Port in place2 of a portPartOfPerformer tuple.",
+  one: { object: o_Port, metadata: { apiName: "portPartOfPerformerAsPlace2", displayName: "portPartOfPerformerAsPlace2" } },
+  toMany: { object: o_portPartOfPerformer, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_portPartOfPerformer = defineInterfaceLinkConstraint({
   apiName: "portPartOfPerformer",
@@ -6822,6 +12443,36 @@ export const l_portPartOfPerformer = defineLink({
   many: { object: o_Performer, metadata: { apiName: "portPartOfPerformer", displayName: "portPartOfPerformer" } },
   toMany: { object: o_Port, metadata: { apiName: "portPartOfPerformerInverse", displayName: "portPartOfPerformerInverse" } },
 });
+export const c_powertypeInstance_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_powertypeInstance,
+  toOne: i_Powertype,
+  displayName: "Place1",
+  description: "The Powertype in place1 of a powertypeInstance tuple.",
+  required: false,
+});
+export const l_powertypeInstance_place1 = defineLink({
+  apiName: "powertypeInstancePlace1",
+  description: "The Powertype in place1 of a powertypeInstance tuple.",
+  one: { object: o_Powertype, metadata: { apiName: "powertypeInstanceAsPlace1", displayName: "powertypeInstanceAsPlace1" } },
+  toMany: { object: o_powertypeInstance, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_powertypeInstance_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_powertypeInstance,
+  toOne: i_Type,
+  displayName: "Place2",
+  description: "The Type in place2 of a powertypeInstance tuple.",
+  required: false,
+});
+export const l_powertypeInstance_place2 = defineLink({
+  apiName: "powertypeInstancePlace2",
+  description: "The Type in place2 of a powertypeInstance tuple.",
+  one: { object: o_Type, metadata: { apiName: "powertypeInstanceAsPlace2", displayName: "powertypeInstanceAsPlace2" } },
+  toMany: { object: o_powertypeInstance, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_powertypeInstance = defineInterfaceLinkConstraint({
   apiName: "powertypeInstance",
   from: i_Powertype,
@@ -6835,6 +12486,36 @@ export const l_powertypeInstance = defineLink({
   description: "An association that between of the sets within the powerType and the powerType.  A special form of typeInstance.",
   many: { object: o_Powertype, metadata: { apiName: "powertypeInstance", displayName: "powertypeInstance" } },
   toMany: { object: o_Type, metadata: { apiName: "powertypeInstanceInverse", displayName: "powertypeInstanceInverse" } },
+});
+export const c_propertyOfIndividual_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_propertyOfIndividual,
+  toOne: i_Property,
+  displayName: "Place1",
+  description: "The Property in place1 of a propertyOfIndividual tuple.",
+  required: false,
+});
+export const l_propertyOfIndividual_place1 = defineLink({
+  apiName: "propertyOfIndividualPlace1",
+  description: "The Property in place1 of a propertyOfIndividual tuple.",
+  one: { object: o_Property, metadata: { apiName: "propertyOfIndividualAsPlace1", displayName: "propertyOfIndividualAsPlace1" } },
+  toMany: { object: o_propertyOfIndividual, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_propertyOfIndividual_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_propertyOfIndividual,
+  toOne: i_Individual,
+  displayName: "Place2",
+  description: "The Individual in place2 of a propertyOfIndividual tuple.",
+  required: false,
+});
+export const l_propertyOfIndividual_place2 = defineLink({
+  apiName: "propertyOfIndividualPlace2",
+  description: "The Individual in place2 of a propertyOfIndividual tuple.",
+  one: { object: o_Individual, metadata: { apiName: "propertyOfIndividualAsPlace2", displayName: "propertyOfIndividualAsPlace2" } },
+  toMany: { object: o_propertyOfIndividual, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_propertyOfIndividual = defineInterfaceLinkConstraint({
   apiName: "propertyOfIndividual",
@@ -6850,6 +12531,36 @@ export const l_propertyOfIndividual = defineLink({
   many: { object: o_Property, metadata: { apiName: "propertyOfIndividual", displayName: "propertyOfIndividual" } },
   toMany: { object: o_Individual, metadata: { apiName: "propertyOfIndividualInverse", displayName: "propertyOfIndividualInverse" } },
 });
+export const c_propertyOfType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_propertyOfType,
+  toOne: i_Property,
+  displayName: "Place1",
+  description: "The Property in place1 of a propertyOfType tuple.",
+  required: false,
+});
+export const l_propertyOfType_place1 = defineLink({
+  apiName: "propertyOfTypePlace1",
+  description: "The Property in place1 of a propertyOfType tuple.",
+  one: { object: o_Property, metadata: { apiName: "propertyOfTypeAsPlace1", displayName: "propertyOfTypeAsPlace1" } },
+  toMany: { object: o_propertyOfType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_propertyOfType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_propertyOfType,
+  toOne: i_IndividualType,
+  displayName: "Place2",
+  description: "The IndividualType in place2 of a propertyOfType tuple.",
+  required: false,
+});
+export const l_propertyOfType_place2 = defineLink({
+  apiName: "propertyOfTypePlace2",
+  description: "The IndividualType in place2 of a propertyOfType tuple.",
+  one: { object: o_IndividualType, metadata: { apiName: "propertyOfTypeAsPlace2", displayName: "propertyOfTypeAsPlace2" } },
+  toMany: { object: o_propertyOfType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_propertyOfType = defineInterfaceLinkConstraint({
   apiName: "propertyOfType",
   from: i_Property,
@@ -6863,6 +12574,36 @@ export const l_propertyOfType = defineLink({
   description: "A superSubtype that asserts an IndividualType is a subtype of a Property - i.e. it asserts all members of the Individual type \"have\" a property \n\nExamples:\n\nAll London Buses are red\nAll Porsche 911 2.2S have a mass between 900 and 960 kg\nAll atoms of merc",
   many: { object: o_Property, metadata: { apiName: "propertyOfType", displayName: "propertyOfType" } },
   toMany: { object: o_IndividualType, metadata: { apiName: "propertyOfTypeInverse", displayName: "propertyOfTypeInverse" } },
+});
+export const c_regionOfCountryPartOfCountry_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_regionOfCountryPartOfCountry,
+  toOne: i_Country,
+  displayName: "Place1",
+  description: "The Country in place1 of a regionOfCountryPartOfCountry tuple.",
+  required: false,
+});
+export const l_regionOfCountryPartOfCountry_place1 = defineLink({
+  apiName: "regionOfCountryPartOfCountryPlace1",
+  description: "The Country in place1 of a regionOfCountryPartOfCountry tuple.",
+  one: { object: o_Country, metadata: { apiName: "regionOfCountryPartOfCountryAsPlace1", displayName: "regionOfCountryPartOfCountryAsPlace1" } },
+  toMany: { object: o_regionOfCountryPartOfCountry, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_regionOfCountryPartOfCountry_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_regionOfCountryPartOfCountry,
+  toOne: i_RegionOfCountry,
+  displayName: "Place2",
+  description: "The RegionOfCountry in place2 of a regionOfCountryPartOfCountry tuple.",
+  required: false,
+});
+export const l_regionOfCountryPartOfCountry_place2 = defineLink({
+  apiName: "regionOfCountryPartOfCountryPlace2",
+  description: "The RegionOfCountry in place2 of a regionOfCountryPartOfCountry tuple.",
+  one: { object: o_RegionOfCountry, metadata: { apiName: "regionOfCountryPartOfCountryAsPlace2", displayName: "regionOfCountryPartOfCountryAsPlace2" } },
+  toMany: { object: o_regionOfCountryPartOfCountry, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_regionOfCountryPartOfCountry = defineInterfaceLinkConstraint({
   apiName: "regionOfCountryPartOfCountry",
@@ -6878,6 +12619,36 @@ export const l_regionOfCountryPartOfCountry = defineLink({
   many: { object: o_Country, metadata: { apiName: "regionOfCountryPartOfCountry", displayName: "regionOfCountryPartOfCountry" } },
   toMany: { object: o_RegionOfCountry, metadata: { apiName: "regionOfCountryPartOfCountryInverse", displayName: "regionOfCountryPartOfCountryInverse" } },
 });
+export const c_releasableToPartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_releasableToPartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a releasableToPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_releasableToPartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "releasableToPartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a releasableToPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "releasableToPartOfSecurityAttributesGroupAsPlace1", displayName: "releasableToPartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_releasableToPartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_releasableToPartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_releasableToPartOfSecurityAttributesGroup,
+  toOne: i_ReleasableTo,
+  displayName: "Place2",
+  description: "The ReleasableTo in place2 of a releasableToPartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_releasableToPartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "releasableToPartOfSecurityAttributesGroupPlace2",
+  description: "The ReleasableTo in place2 of a releasableToPartOfSecurityAttributesGroup tuple.",
+  one: { object: o_ReleasableTo, metadata: { apiName: "releasableToPartOfSecurityAttributesGroupAsPlace2", displayName: "releasableToPartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_releasableToPartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_releasableToPartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "releasableToPartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -6891,6 +12662,36 @@ export const l_releasableToPartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "releasableToPartOfSecurityAttributesGroup", displayName: "releasableToPartOfSecurityAttributesGroup" } },
   toMany: { object: o_ReleasableTo, metadata: { apiName: "releasableToPartOfSecurityAttributesGroupInverse", displayName: "releasableToPartOfSecurityAttributesGroupInverse" } },
+});
+export const c_representationSchemeInstance_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_representationSchemeInstance,
+  toOne: i_RepresentationScheme,
+  displayName: "Place1",
+  description: "The RepresentationScheme in place1 of a representationSchemeInstance tuple.",
+  required: false,
+});
+export const l_representationSchemeInstance_place1 = defineLink({
+  apiName: "representationSchemeInstancePlace1",
+  description: "The RepresentationScheme in place1 of a representationSchemeInstance tuple.",
+  one: { object: o_RepresentationScheme, metadata: { apiName: "representationSchemeInstanceAsPlace1", displayName: "representationSchemeInstanceAsPlace1" } },
+  toMany: { object: o_representationSchemeInstance, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_representationSchemeInstance_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_representationSchemeInstance,
+  toOne: i_Representation,
+  displayName: "Place2",
+  description: "The Representation in place2 of a representationSchemeInstance tuple.",
+  required: false,
+});
+export const l_representationSchemeInstance_place2 = defineLink({
+  apiName: "representationSchemeInstancePlace2",
+  description: "The Representation in place2 of a representationSchemeInstance tuple.",
+  one: { object: o_Representation, metadata: { apiName: "representationSchemeInstanceAsPlace2", displayName: "representationSchemeInstanceAsPlace2" } },
+  toMany: { object: o_representationSchemeInstance, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_representationSchemeInstance = defineInterfaceLinkConstraint({
   apiName: "representationSchemeInstance",
@@ -6906,6 +12707,36 @@ export const l_representationSchemeInstance = defineLink({
   many: { object: o_RepresentationScheme, metadata: { apiName: "representationSchemeInstance", displayName: "representationSchemeInstance" } },
   toMany: { object: o_Representation, metadata: { apiName: "representationSchemeInstanceInverse", displayName: "representationSchemeInstanceInverse" } },
 });
+export const c_representedBy_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_representedBy,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a representedBy tuple.",
+  required: false,
+});
+export const l_representedBy_place1 = defineLink({
+  apiName: "representedByPlace1",
+  description: "The Thing in place1 of a representedBy tuple.",
+  one: { object: o_Thing, metadata: { apiName: "representedByAsPlace1", displayName: "representedByAsPlace1" } },
+  toMany: { object: o_representedBy, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_representedBy_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_representedBy,
+  toOne: i_Representation,
+  displayName: "Place2",
+  description: "The Representation in place2 of a representedBy tuple.",
+  required: false,
+});
+export const l_representedBy_place2 = defineLink({
+  apiName: "representedByPlace2",
+  description: "The Representation in place2 of a representedBy tuple.",
+  one: { object: o_Representation, metadata: { apiName: "representedByAsPlace2", displayName: "representedByAsPlace2" } },
+  toMany: { object: o_representedBy, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_representedBy = defineInterfaceLinkConstraint({
   apiName: "representedBy",
   from: i_Thing,
@@ -6919,6 +12750,36 @@ export const l_representedBy = defineLink({
   description: "A couple that asserts that a Representation represents a Thing.",
   many: { object: o_Thing, metadata: { apiName: "representedBy", displayName: "representedBy" } },
   toMany: { object: o_Representation, metadata: { apiName: "representedByInverse", displayName: "representedByInverse" } },
+});
+export const c_resourceInLocationType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_resourceInLocationType,
+  toOne: i_Resource,
+  displayName: "Place1",
+  description: "The Resource in place1 of a resourceInLocationType tuple.",
+  required: false,
+});
+export const l_resourceInLocationType_place1 = defineLink({
+  apiName: "resourceInLocationTypePlace1",
+  description: "The Resource in place1 of a resourceInLocationType tuple.",
+  one: { object: o_Resource, metadata: { apiName: "resourceInLocationTypeAsPlace1", displayName: "resourceInLocationTypeAsPlace1" } },
+  toMany: { object: o_resourceInLocationType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_resourceInLocationType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_resourceInLocationType,
+  toOne: i_LocationType,
+  displayName: "Place2",
+  description: "The LocationType in place2 of a resourceInLocationType tuple.",
+  required: false,
+});
+export const l_resourceInLocationType_place2 = defineLink({
+  apiName: "resourceInLocationTypePlace2",
+  description: "The LocationType in place2 of a resourceInLocationType tuple.",
+  one: { object: o_LocationType, metadata: { apiName: "resourceInLocationTypeAsPlace2", displayName: "resourceInLocationTypeAsPlace2" } },
+  toMany: { object: o_resourceInLocationType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_resourceInLocationType = defineInterfaceLinkConstraint({
   apiName: "resourceInLocationType",
@@ -6934,6 +12795,36 @@ export const l_resourceInLocationType = defineLink({
   many: { object: o_Resource, metadata: { apiName: "resourceInLocationType", displayName: "resourceInLocationType" } },
   toMany: { object: o_LocationType, metadata: { apiName: "resourceInLocationTypeInverse", displayName: "resourceInLocationTypeInverse" } },
 });
+export const c_ruleConstrainsActivity_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_ruleConstrainsActivity,
+  toOne: i_Activity,
+  displayName: "Place1",
+  description: "The Activity in place1 of a ruleConstrainsActivity tuple.",
+  required: false,
+});
+export const l_ruleConstrainsActivity_place1 = defineLink({
+  apiName: "ruleConstrainsActivityPlace1",
+  description: "The Activity in place1 of a ruleConstrainsActivity tuple.",
+  one: { object: o_Activity, metadata: { apiName: "ruleConstrainsActivityAsPlace1", displayName: "ruleConstrainsActivityAsPlace1" } },
+  toMany: { object: o_ruleConstrainsActivity, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_ruleConstrainsActivity_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_ruleConstrainsActivity,
+  toOne: i_Rule,
+  displayName: "Place2",
+  description: "The Rule in place2 of a ruleConstrainsActivity tuple.",
+  required: false,
+});
+export const l_ruleConstrainsActivity_place2 = defineLink({
+  apiName: "ruleConstrainsActivityPlace2",
+  description: "The Rule in place2 of a ruleConstrainsActivity tuple.",
+  one: { object: o_Rule, metadata: { apiName: "ruleConstrainsActivityAsPlace2", displayName: "ruleConstrainsActivityAsPlace2" } },
+  toMany: { object: o_ruleConstrainsActivity, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_ruleConstrainsActivity = defineInterfaceLinkConstraint({
   apiName: "ruleConstrainsActivity",
   from: i_Activity,
@@ -6947,6 +12838,36 @@ export const l_ruleConstrainsActivity = defineLink({
   description: "An overlap between a Rule and the Activities it allows",
   many: { object: o_Activity, metadata: { apiName: "ruleConstrainsActivity", displayName: "ruleConstrainsActivity" } },
   toMany: { object: o_Rule, metadata: { apiName: "ruleConstrainsActivityInverse", displayName: "ruleConstrainsActivityInverse" } },
+});
+export const c_rulePartOfMeasureType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_rulePartOfMeasureType,
+  toOne: i_MeasureType,
+  displayName: "Place1",
+  description: "The MeasureType in place1 of a rulePartOfMeasureType tuple.",
+  required: false,
+});
+export const l_rulePartOfMeasureType_place1 = defineLink({
+  apiName: "rulePartOfMeasureTypePlace1",
+  description: "The MeasureType in place1 of a rulePartOfMeasureType tuple.",
+  one: { object: o_MeasureType, metadata: { apiName: "rulePartOfMeasureTypeAsPlace1", displayName: "rulePartOfMeasureTypeAsPlace1" } },
+  toMany: { object: o_rulePartOfMeasureType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_rulePartOfMeasureType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_rulePartOfMeasureType,
+  toOne: i_Rule,
+  displayName: "Place2",
+  description: "The Rule in place2 of a rulePartOfMeasureType tuple.",
+  required: false,
+});
+export const l_rulePartOfMeasureType_place2 = defineLink({
+  apiName: "rulePartOfMeasureTypePlace2",
+  description: "The Rule in place2 of a rulePartOfMeasureType tuple.",
+  one: { object: o_Rule, metadata: { apiName: "rulePartOfMeasureTypeAsPlace2", displayName: "rulePartOfMeasureTypeAsPlace2" } },
+  toMany: { object: o_rulePartOfMeasureType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_rulePartOfMeasureType = defineInterfaceLinkConstraint({
   apiName: "rulePartOfMeasureType",
@@ -6962,6 +12883,36 @@ export const l_rulePartOfMeasureType = defineLink({
   many: { object: o_MeasureType, metadata: { apiName: "rulePartOfMeasureType", displayName: "rulePartOfMeasureType" } },
   toMany: { object: o_Rule, metadata: { apiName: "rulePartOfMeasureTypeInverse", displayName: "rulePartOfMeasureTypeInverse" } },
 });
+export const c_serviceEnablesAccessToResource_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_serviceEnablesAccessToResource,
+  toOne: i_Service,
+  displayName: "Place1",
+  description: "The Service in place1 of a serviceEnablesAccessToResource tuple.",
+  required: false,
+});
+export const l_serviceEnablesAccessToResource_place1 = defineLink({
+  apiName: "serviceEnablesAccessToResourcePlace1",
+  description: "The Service in place1 of a serviceEnablesAccessToResource tuple.",
+  one: { object: o_Service, metadata: { apiName: "serviceEnablesAccessToResourceAsPlace1", displayName: "serviceEnablesAccessToResourceAsPlace1" } },
+  toMany: { object: o_serviceEnablesAccessToResource, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_serviceEnablesAccessToResource_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_serviceEnablesAccessToResource,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a serviceEnablesAccessToResource tuple.",
+  required: false,
+});
+export const l_serviceEnablesAccessToResource_place2 = defineLink({
+  apiName: "serviceEnablesAccessToResourcePlace2",
+  description: "The Resource in place2 of a serviceEnablesAccessToResource tuple.",
+  one: { object: o_Resource, metadata: { apiName: "serviceEnablesAccessToResourceAsPlace2", displayName: "serviceEnablesAccessToResourceAsPlace2" } },
+  toMany: { object: o_serviceEnablesAccessToResource, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_serviceEnablesAccessToResource = defineInterfaceLinkConstraint({
   apiName: "serviceEnablesAccessToResource",
   from: i_Service,
@@ -6975,6 +12926,36 @@ export const l_serviceEnablesAccessToResource = defineLink({
   description: "An overlap between the Service (i.e., mechanism) and the Resources (i.e., capabilities) to which it provides access.",
   many: { object: o_Service, metadata: { apiName: "serviceEnablesAccessToResource", displayName: "serviceEnablesAccessToResource" } },
   toMany: { object: o_Resource, metadata: { apiName: "serviceEnablesAccessToResourceInverse", displayName: "serviceEnablesAccessToResourceInverse" } },
+});
+export const c_servicePortDescribedBy_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_servicePortDescribedBy,
+  toOne: i_ServicePort,
+  displayName: "Place1",
+  description: "The ServicePort in place1 of a servicePortDescribedBy tuple.",
+  required: false,
+});
+export const l_servicePortDescribedBy_place1 = defineLink({
+  apiName: "servicePortDescribedByPlace1",
+  description: "The ServicePort in place1 of a servicePortDescribedBy tuple.",
+  one: { object: o_ServicePort, metadata: { apiName: "servicePortDescribedByAsPlace1", displayName: "servicePortDescribedByAsPlace1" } },
+  toMany: { object: o_servicePortDescribedBy, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_servicePortDescribedBy_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_servicePortDescribedBy,
+  toOne: i_ServiceDescription,
+  displayName: "Place2",
+  description: "The ServiceDescription in place2 of a servicePortDescribedBy tuple.",
+  required: false,
+});
+export const l_servicePortDescribedBy_place2 = defineLink({
+  apiName: "servicePortDescribedByPlace2",
+  description: "The ServiceDescription in place2 of a servicePortDescribedBy tuple.",
+  one: { object: o_ServiceDescription, metadata: { apiName: "servicePortDescribedByAsPlace2", displayName: "servicePortDescribedByAsPlace2" } },
+  toMany: { object: o_servicePortDescribedBy, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_servicePortDescribedBy = defineInterfaceLinkConstraint({
   apiName: "servicePortDescribedBy",
@@ -6990,6 +12971,36 @@ export const l_servicePortDescribedBy = defineLink({
   many: { object: o_ServicePort, metadata: { apiName: "servicePortDescribedBy", displayName: "servicePortDescribedBy" } },
   toMany: { object: o_ServiceDescription, metadata: { apiName: "servicePortDescribedByInverse", displayName: "servicePortDescribedByInverse" } },
 });
+export const c_sitePartOfInstallation_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_sitePartOfInstallation,
+  toOne: i_Installation,
+  displayName: "Place1",
+  description: "The Installation in place1 of a sitePartOfInstallation tuple.",
+  required: false,
+});
+export const l_sitePartOfInstallation_place1 = defineLink({
+  apiName: "sitePartOfInstallationPlace1",
+  description: "The Installation in place1 of a sitePartOfInstallation tuple.",
+  one: { object: o_Installation, metadata: { apiName: "sitePartOfInstallationAsPlace1", displayName: "sitePartOfInstallationAsPlace1" } },
+  toMany: { object: o_sitePartOfInstallation, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_sitePartOfInstallation_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_sitePartOfInstallation,
+  toOne: i_Site,
+  displayName: "Place2",
+  description: "The Site in place2 of a sitePartOfInstallation tuple.",
+  required: false,
+});
+export const l_sitePartOfInstallation_place2 = defineLink({
+  apiName: "sitePartOfInstallationPlace2",
+  description: "The Site in place2 of a sitePartOfInstallation tuple.",
+  one: { object: o_Site, metadata: { apiName: "sitePartOfInstallationAsPlace2", displayName: "sitePartOfInstallationAsPlace2" } },
+  toMany: { object: o_sitePartOfInstallation, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_sitePartOfInstallation = defineInterfaceLinkConstraint({
   apiName: "sitePartOfInstallation",
   from: i_Installation,
@@ -7003,6 +13014,36 @@ export const l_sitePartOfInstallation = defineLink({
   description: "A whole-part association representing that a Site (the part) is spatio-temporally contained within an Installation (the whole).",
   many: { object: o_Installation, metadata: { apiName: "sitePartOfInstallation", displayName: "sitePartOfInstallation" } },
   toMany: { object: o_Site, metadata: { apiName: "sitePartOfInstallationInverse", displayName: "sitePartOfInstallationInverse" } },
+});
+export const c_skillOfPersonRoleType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_skillOfPersonRoleType,
+  toOne: i_Skill,
+  displayName: "Place1",
+  description: "The Skill in place1 of a skillOfPersonRoleType tuple.",
+  required: false,
+});
+export const l_skillOfPersonRoleType_place1 = defineLink({
+  apiName: "skillOfPersonRoleTypePlace1",
+  description: "The Skill in place1 of a skillOfPersonRoleType tuple.",
+  one: { object: o_Skill, metadata: { apiName: "skillOfPersonRoleTypeAsPlace1", displayName: "skillOfPersonRoleTypeAsPlace1" } },
+  toMany: { object: o_skillOfPersonRoleType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_skillOfPersonRoleType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_skillOfPersonRoleType,
+  toOne: i_PersonRoleType,
+  displayName: "Place2",
+  description: "The PersonRoleType in place2 of a skillOfPersonRoleType tuple.",
+  required: false,
+});
+export const l_skillOfPersonRoleType_place2 = defineLink({
+  apiName: "skillOfPersonRoleTypePlace2",
+  description: "The PersonRoleType in place2 of a skillOfPersonRoleType tuple.",
+  one: { object: o_PersonRoleType, metadata: { apiName: "skillOfPersonRoleTypeAsPlace2", displayName: "skillOfPersonRoleTypeAsPlace2" } },
+  toMany: { object: o_skillOfPersonRoleType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_skillOfPersonRoleType = defineInterfaceLinkConstraint({
   apiName: "skillOfPersonRoleType",
@@ -7018,6 +13059,80 @@ export const l_skillOfPersonRoleType = defineLink({
   many: { object: o_Skill, metadata: { apiName: "skillOfPersonRoleType", displayName: "skillOfPersonRoleType" } },
   toMany: { object: o_PersonRoleType, metadata: { apiName: "skillOfPersonRoleTypeInverse", displayName: "skillOfPersonRoleTypeInverse" } },
 });
+export const c_startBoundary_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_startBoundary,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a startBoundary tuple.",
+  required: false,
+});
+export const l_startBoundary_place1 = defineLink({
+  apiName: "startBoundaryPlace1",
+  description: "The Thing in place1 of a startBoundary tuple.",
+  one: { object: o_Thing, metadata: { apiName: "startBoundaryAsPlace1", displayName: "startBoundaryAsPlace1" } },
+  toMany: { object: o_startBoundary, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_startBoundary_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_startBoundary,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a startBoundary tuple.",
+  required: false,
+});
+export const l_startBoundary_place2 = defineLink({
+  apiName: "startBoundaryPlace2",
+  description: "The Thing in place2 of a startBoundary tuple.",
+  one: { object: o_Thing, metadata: { apiName: "startBoundaryAsPlace2", displayName: "startBoundaryAsPlace2" } },
+  toMany: { object: o_startBoundary, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_startBoundary = defineInterfaceLinkConstraint({
+  apiName: "startBoundary",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "startBoundary",
+  description: "The beginning of a temporalBoundary. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_startBoundary = defineLink({
+  apiName: "startBoundary",
+  description: "The beginning of a temporalBoundary. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "startBoundary", displayName: "startBoundary" } },
+  toMany: { object: o_Thing, metadata: { apiName: "startBoundaryInverse", displayName: "startBoundaryInverse" } },
+});
+export const c_superSubType_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_superSubType,
+  toOne: i_Type,
+  displayName: "Place1",
+  description: "The Type in place1 of a superSubType tuple.",
+  required: false,
+});
+export const l_superSubType_place1 = defineLink({
+  apiName: "superSubTypePlace1",
+  description: "The Type in place1 of a superSubType tuple.",
+  one: { object: o_Type, metadata: { apiName: "superSubTypeAsPlace1", displayName: "superSubTypeAsPlace1" } },
+  toMany: { object: o_superSubType, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_superSubType_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_superSubType,
+  toOne: i_Type,
+  displayName: "Place2",
+  description: "The Type in place2 of a superSubType tuple.",
+  required: false,
+});
+export const l_superSubType_place2 = defineLink({
+  apiName: "superSubTypePlace2",
+  description: "The Type in place2 of a superSubType tuple.",
+  one: { object: o_Type, metadata: { apiName: "superSubTypeAsPlace2", displayName: "superSubTypeAsPlace2" } },
+  toMany: { object: o_superSubType, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_superSubType = defineInterfaceLinkConstraint({
   apiName: "superSubType",
   from: i_Type,
@@ -7031,6 +13146,168 @@ export const l_superSubType = defineLink({
   description: "An association in which one Type (the subtype) is a subset of the other Type (supertype).",
   many: { object: o_Type, metadata: { apiName: "superSubType", displayName: "superSubType" } },
   toMany: { object: o_Type, metadata: { apiName: "superSubTypeInverse", displayName: "superSubTypeInverse" } },
+});
+export const c_temporalBoundary_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_temporalBoundary,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a temporalBoundary tuple.",
+  required: false,
+});
+export const l_temporalBoundary_place1 = defineLink({
+  apiName: "temporalBoundaryPlace1",
+  description: "The Thing in place1 of a temporalBoundary tuple.",
+  one: { object: o_Thing, metadata: { apiName: "temporalBoundaryAsPlace1", displayName: "temporalBoundaryAsPlace1" } },
+  toMany: { object: o_temporalBoundary, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_temporalBoundary_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_temporalBoundary,
+  toOne: i_Individual,
+  displayName: "Place2",
+  description: "The Individual in place2 of a temporalBoundary tuple.",
+  required: false,
+});
+export const l_temporalBoundary_place2 = defineLink({
+  apiName: "temporalBoundaryPlace2",
+  description: "The Individual in place2 of a temporalBoundary tuple.",
+  one: { object: o_Individual, metadata: { apiName: "temporalBoundaryAsPlace2", displayName: "temporalBoundaryAsPlace2" } },
+  toMany: { object: o_temporalBoundary, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_temporalBoundary = defineInterfaceLinkConstraint({
+  apiName: "temporalBoundary",
+  from: i_Thing,
+  toMany: i_Individual,
+  displayName: "temporalBoundary",
+  description: "The start and end times for the spatio-temporal extent of an Individual [OSDK: place1 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_temporalBoundary = defineLink({
+  apiName: "temporalBoundary",
+  description: "The start and end times for the spatio-temporal extent of an Individual [OSDK: place1 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "temporalBoundary", displayName: "temporalBoundary" } },
+  toMany: { object: o_Individual, metadata: { apiName: "temporalBoundaryInverse", displayName: "temporalBoundaryInverse" } },
+});
+export const c_temporalWholePart_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_temporalWholePart,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a temporalWholePart tuple.",
+  required: false,
+});
+export const l_temporalWholePart_place1 = defineLink({
+  apiName: "temporalWholePartPlace1",
+  description: "The Thing in place1 of a temporalWholePart tuple.",
+  one: { object: o_Thing, metadata: { apiName: "temporalWholePartAsPlace1", displayName: "temporalWholePartAsPlace1" } },
+  toMany: { object: o_temporalWholePart, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_temporalWholePart_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_temporalWholePart,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a temporalWholePart tuple.",
+  required: false,
+});
+export const l_temporalWholePart_place2 = defineLink({
+  apiName: "temporalWholePartPlace2",
+  description: "The Thing in place2 of a temporalWholePart tuple.",
+  one: { object: o_Thing, metadata: { apiName: "temporalWholePartAsPlace2", displayName: "temporalWholePartAsPlace2" } },
+  toMany: { object: o_temporalWholePart, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_temporalWholePart = defineInterfaceLinkConstraint({
+  apiName: "temporalWholePart",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "temporalWholePart",
+  description: "A wholePart that asserts the spatial extent of the (whole) individual is co-extensive with the spatial extent of the (part) individual for a particular period of time. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_temporalWholePart = defineLink({
+  apiName: "temporalWholePart",
+  description: "A wholePart that asserts the spatial extent of the (whole) individual is co-extensive with the spatial extent of the (part) individual for a particular period of time. [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "temporalWholePart", displayName: "temporalWholePart" } },
+  toMany: { object: o_Thing, metadata: { apiName: "temporalWholePartInverse", displayName: "temporalWholePartInverse" } },
+});
+export const c_tuple_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_tuple,
+  toOne: i_Thing,
+  displayName: "Place1",
+  description: "The Thing in place1 of a tuple tuple.",
+  required: false,
+});
+export const l_tuple_place1 = defineLink({
+  apiName: "tuplePlace1",
+  description: "The Thing in place1 of a tuple tuple.",
+  one: { object: o_Thing, metadata: { apiName: "tupleAsPlace1", displayName: "tupleAsPlace1" } },
+  toMany: { object: o_tuple, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_tuple_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_tuple,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a tuple tuple.",
+  required: false,
+});
+export const l_tuple_place2 = defineLink({
+  apiName: "tuplePlace2",
+  description: "The Thing in place2 of a tuple tuple.",
+  one: { object: o_Thing, metadata: { apiName: "tupleAsPlace2", displayName: "tupleAsPlace2" } },
+  toMany: { object: o_tuple, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
+export const c_tuple = defineInterfaceLinkConstraint({
+  apiName: "tuple",
+  from: i_Thing,
+  toMany: i_Thing,
+  displayName: "tuple",
+  description: "A relationship between two or more things. Note: Tuples are identified by their places (i.e. the ends of the relationship). [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  required: false,
+});
+export const l_tuple = defineLink({
+  apiName: "tuple",
+  description: "A relationship between two or more things. Note: Tuples are identified by their places (i.e. the ends of the relationship). [OSDK: place1, place2 not typed in DM2; filled with Thing.]",
+  many: { object: o_Thing, metadata: { apiName: "tuple", displayName: "tuple" } },
+  toMany: { object: o_Thing, metadata: { apiName: "tupleInverse", displayName: "tupleInverse" } },
+});
+export const c_typeInstance_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_typeInstance,
+  toOne: i_Type,
+  displayName: "Place1",
+  description: "The Type in place1 of a typeInstance tuple.",
+  required: false,
+});
+export const l_typeInstance_place1 = defineLink({
+  apiName: "typeInstancePlace1",
+  description: "The Type in place1 of a typeInstance tuple.",
+  one: { object: o_Type, metadata: { apiName: "typeInstanceAsPlace1", displayName: "typeInstanceAsPlace1" } },
+  toMany: { object: o_typeInstance, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_typeInstance_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_typeInstance,
+  toOne: i_Thing,
+  displayName: "Place2",
+  description: "The Thing in place2 of a typeInstance tuple.",
+  required: false,
+});
+export const l_typeInstance_place2 = defineLink({
+  apiName: "typeInstancePlace2",
+  description: "The Thing in place2 of a typeInstance tuple.",
+  one: { object: o_Thing, metadata: { apiName: "typeInstanceAsPlace2", displayName: "typeInstanceAsPlace2" } },
+  toMany: { object: o_typeInstance, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_typeInstance = defineInterfaceLinkConstraint({
   apiName: "typeInstance",
@@ -7046,6 +13323,36 @@ export const l_typeInstance = defineLink({
   many: { object: o_Type, metadata: { apiName: "typeInstance", displayName: "typeInstance" } },
   toMany: { object: o_Thing, metadata: { apiName: "typeInstanceInverse", displayName: "typeInstanceInverse" } },
 });
+export const c_typeOfExemptedSourcePartOfSecurityAttributesGroup_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_typeOfExemptedSourcePartOfSecurityAttributesGroup,
+  toOne: i_SecurityAttributesGroup,
+  displayName: "Place1",
+  description: "The SecurityAttributesGroup in place1 of a typeOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_typeOfExemptedSourcePartOfSecurityAttributesGroup_place1 = defineLink({
+  apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroupPlace1",
+  description: "The SecurityAttributesGroup in place1 of a typeOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  one: { object: o_SecurityAttributesGroup, metadata: { apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroupAsPlace1", displayName: "typeOfExemptedSourcePartOfSecurityAttributesGroupAsPlace1" } },
+  toMany: { object: o_typeOfExemptedSourcePartOfSecurityAttributesGroup, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_typeOfExemptedSourcePartOfSecurityAttributesGroup_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_typeOfExemptedSourcePartOfSecurityAttributesGroup,
+  toOne: i_TypeOfExemptedSource,
+  displayName: "Place2",
+  description: "The TypeOfExemptedSource in place2 of a typeOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  required: false,
+});
+export const l_typeOfExemptedSourcePartOfSecurityAttributesGroup_place2 = defineLink({
+  apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroupPlace2",
+  description: "The TypeOfExemptedSource in place2 of a typeOfExemptedSourcePartOfSecurityAttributesGroup tuple.",
+  one: { object: o_TypeOfExemptedSource, metadata: { apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroupAsPlace2", displayName: "typeOfExemptedSourcePartOfSecurityAttributesGroupAsPlace2" } },
+  toMany: { object: o_typeOfExemptedSourcePartOfSecurityAttributesGroup, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_typeOfExemptedSourcePartOfSecurityAttributesGroup = defineInterfaceLinkConstraint({
   apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroup",
   from: i_SecurityAttributesGroup,
@@ -7059,6 +13366,36 @@ export const l_typeOfExemptedSourcePartOfSecurityAttributesGroup = defineLink({
   description: "External to the DM2 in-model dictionary set; referenced by EA connectors. Kept so every EA connector is expressed instead of dropped.",
   many: { object: o_SecurityAttributesGroup, metadata: { apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroup", displayName: "typeOfExemptedSourcePartOfSecurityAttributesGroup" } },
   toMany: { object: o_TypeOfExemptedSource, metadata: { apiName: "typeOfExemptedSourcePartOfSecurityAttributesGroupInverse", displayName: "typeOfExemptedSourcePartOfSecurityAttributesGroupInverse" } },
+});
+export const c_visionIsRealizedByDesiredEffect_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_visionIsRealizedByDesiredEffect,
+  toOne: i_Vision,
+  displayName: "Place1",
+  description: "The Vision in place1 of a visionIsRealizedByDesiredEffect tuple.",
+  required: false,
+});
+export const l_visionIsRealizedByDesiredEffect_place1 = defineLink({
+  apiName: "visionIsRealizedByDesiredEffectPlace1",
+  description: "The Vision in place1 of a visionIsRealizedByDesiredEffect tuple.",
+  one: { object: o_Vision, metadata: { apiName: "visionIsRealizedByDesiredEffectAsPlace1", displayName: "visionIsRealizedByDesiredEffectAsPlace1" } },
+  toMany: { object: o_visionIsRealizedByDesiredEffect, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_visionIsRealizedByDesiredEffect_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_visionIsRealizedByDesiredEffect,
+  toOne: i_Resource,
+  displayName: "Place2",
+  description: "The Resource in place2 of a visionIsRealizedByDesiredEffect tuple.",
+  required: false,
+});
+export const l_visionIsRealizedByDesiredEffect_place2 = defineLink({
+  apiName: "visionIsRealizedByDesiredEffectPlace2",
+  description: "The Resource in place2 of a visionIsRealizedByDesiredEffect tuple.",
+  one: { object: o_Resource, metadata: { apiName: "visionIsRealizedByDesiredEffectAsPlace2", displayName: "visionIsRealizedByDesiredEffectAsPlace2" } },
+  toMany: { object: o_visionIsRealizedByDesiredEffect, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
 });
 export const c_visionIsRealizedByDesiredEffect = defineInterfaceLinkConstraint({
   apiName: "visionIsRealizedByDesiredEffect",
@@ -7074,6 +13411,36 @@ export const l_visionIsRealizedByDesiredEffect = defineLink({
   many: { object: o_Vision, metadata: { apiName: "visionIsRealizedByDesiredEffect", displayName: "visionIsRealizedByDesiredEffect" } },
   toMany: { object: o_Resource, metadata: { apiName: "visionIsRealizedByDesiredEffectInverse", displayName: "visionIsRealizedByDesiredEffectInverse" } },
 });
+export const c_wholePart_place1 = defineInterfaceLinkConstraint({
+  apiName: "place1",
+  from: i_wholePart,
+  toOne: i_Individual,
+  displayName: "Place1",
+  description: "The Individual in place1 of a wholePart tuple.",
+  required: false,
+});
+export const l_wholePart_place1 = defineLink({
+  apiName: "wholePartPlace1",
+  description: "The Individual in place1 of a wholePart tuple.",
+  one: { object: o_Individual, metadata: { apiName: "wholePartAsPlace1", displayName: "wholePartAsPlace1" } },
+  toMany: { object: o_wholePart, metadata: { apiName: "place1", displayName: "Place1" } },
+  manyForeignKeyProperty: "place1",
+});
+export const c_wholePart_place2 = defineInterfaceLinkConstraint({
+  apiName: "place2",
+  from: i_wholePart,
+  toOne: i_Individual,
+  displayName: "Place2",
+  description: "The Individual in place2 of a wholePart tuple.",
+  required: false,
+});
+export const l_wholePart_place2 = defineLink({
+  apiName: "wholePartPlace2",
+  description: "The Individual in place2 of a wholePart tuple.",
+  one: { object: o_Individual, metadata: { apiName: "wholePartAsPlace2", displayName: "wholePartAsPlace2" } },
+  toMany: { object: o_wholePart, metadata: { apiName: "place2", displayName: "Place2" } },
+  manyForeignKeyProperty: "place2",
+});
 export const c_wholePart = defineInterfaceLinkConstraint({
   apiName: "wholePart",
   from: i_Individual,
@@ -7087,4 +13454,680 @@ export const l_wholePart = defineLink({
   description: "A couple that asserts one (part) Individual is part of another (whole) Individual.",
   many: { object: o_Individual, metadata: { apiName: "wholePart", displayName: "wholePart" } },
   toMany: { object: o_Individual, metadata: { apiName: "wholePartInverse", displayName: "wholePartInverse" } },
+});
+
+// --- IDEAS powertypeInstance / typeInstance, read at instance level:
+// powertypeInstance(A, B): B is the powertype of A, so a B individual has A members.
+// typeInstance(A, B): A is an instance of B, so an A individual is a member of a B individual.
+export const x_powertypeInstance_Activity_ActivityType = defineLink({
+  apiName: "powertypeInstanceActivityActivityType",
+  description: "IDEAS powertypeInstance: ActivityType is the powertype of Activity; a ActivityType individual has Activity members.",
+  many: { object: o_Activity, metadata: { apiName: "memberOfActivityType", displayName: "memberOfActivityType" } },
+  toMany: { object: o_ActivityType, metadata: { apiName: "ActivityMembers", displayName: "ActivityMembers" } },
+});
+export const x_powertypeInstance_AdaptabilityMeasure_AdaptabilityMeasureType = defineLink({
+  apiName: "powertypeInstanceAdaptabilityMeasureAdaptabilityMeasureType",
+  description: "IDEAS powertypeInstance: AdaptabilityMeasureType is the powertype of AdaptabilityMeasure; a AdaptabilityMeasureType individual has AdaptabilityMeasure members.",
+  many: { object: o_AdaptabilityMeasure, metadata: { apiName: "memberOfAdaptabilityMeasureType", displayName: "memberOfAdaptabilityMeasureType" } },
+  toMany: { object: o_AdaptabilityMeasureType, metadata: { apiName: "AdaptabilityMeasureMembers", displayName: "AdaptabilityMeasureMembers" } },
+});
+export const x_powertypeInstance_Address_AddressType = defineLink({
+  apiName: "powertypeInstanceAddressAddressType",
+  description: "IDEAS powertypeInstance: AddressType is the powertype of Address; a AddressType individual has Address members.",
+  many: { object: o_Address, metadata: { apiName: "memberOfAddressType", displayName: "memberOfAddressType" } },
+  toMany: { object: o_AddressType, metadata: { apiName: "AddressMembers", displayName: "AddressMembers" } },
+});
+export const x_powertypeInstance_Agreement_AgreementType = defineLink({
+  apiName: "powertypeInstanceAgreementAgreementType",
+  description: "IDEAS powertypeInstance: AgreementType is the powertype of Agreement; a AgreementType individual has Agreement members.",
+  many: { object: o_Agreement, metadata: { apiName: "memberOfAgreementType", displayName: "memberOfAgreementType" } },
+  toMany: { object: o_AgreementType, metadata: { apiName: "AgreementMembers", displayName: "AgreementMembers" } },
+});
+export const x_powertypeInstance_ArchitecturalDescription_ArchitecturalDescriptionType = defineLink({
+  apiName: "powertypeInstanceArchitecturalDescriptionArchitecturalDescriptionType",
+  description: "IDEAS powertypeInstance: ArchitecturalDescriptionType is the powertype of ArchitecturalDescription; a ArchitecturalDescriptionType individual has ArchitecturalDescription members.",
+  many: { object: o_ArchitecturalDescription, metadata: { apiName: "memberOfArchitecturalDescriptionType", displayName: "memberOfArchitecturalDescriptionType" } },
+  toMany: { object: o_ArchitecturalDescriptionType, metadata: { apiName: "ArchitecturalDescriptionMembers", displayName: "ArchitecturalDescriptionMembers" } },
+});
+export const x_powertypeInstance_Capability_CapabilityType = defineLink({
+  apiName: "powertypeInstanceCapabilityCapabilityType",
+  description: "IDEAS powertypeInstance: CapabilityType is the powertype of Capability; a CapabilityType individual has Capability members.",
+  many: { object: o_Capability, metadata: { apiName: "memberOfCapabilityType", displayName: "memberOfCapabilityType" } },
+  toMany: { object: o_CapabilityType, metadata: { apiName: "CapabilityMembers", displayName: "CapabilityMembers" } },
+});
+export const x_powertypeInstance_CircularArea_CircularAreaType = defineLink({
+  apiName: "powertypeInstanceCircularAreaCircularAreaType",
+  description: "IDEAS powertypeInstance: CircularAreaType is the powertype of CircularArea; a CircularAreaType individual has CircularArea members.",
+  many: { object: o_CircularArea, metadata: { apiName: "memberOfCircularAreaType", displayName: "memberOfCircularAreaType" } },
+  toMany: { object: o_CircularAreaType, metadata: { apiName: "CircularAreaMembers", displayName: "CircularAreaMembers" } },
+});
+export const x_powertypeInstance_CircularAreaType_CircularAreaTypeType = defineLink({
+  apiName: "powertypeInstanceCircularAreaTypeCircularAreaTypeType",
+  description: "IDEAS powertypeInstance: CircularAreaTypeType is the powertype of CircularAreaType; a CircularAreaTypeType individual has CircularAreaType members.",
+  many: { object: o_CircularAreaType, metadata: { apiName: "memberOfCircularAreaTypeType", displayName: "memberOfCircularAreaTypeType" } },
+  toMany: { object: o_CircularAreaTypeType, metadata: { apiName: "CircularAreaTypeMembers", displayName: "CircularAreaTypeMembers" } },
+});
+export const x_powertypeInstance_Condition_ConditionType = defineLink({
+  apiName: "powertypeInstanceConditionConditionType",
+  description: "IDEAS powertypeInstance: ConditionType is the powertype of Condition; a ConditionType individual has Condition members.",
+  many: { object: o_Condition, metadata: { apiName: "memberOfConditionType", displayName: "memberOfConditionType" } },
+  toMany: { object: o_ConditionType, metadata: { apiName: "ConditionMembers", displayName: "ConditionMembers" } },
+});
+export const x_powertypeInstance_Country_CountryType = defineLink({
+  apiName: "powertypeInstanceCountryCountryType",
+  description: "IDEAS powertypeInstance: CountryType is the powertype of Country; a CountryType individual has Country members.",
+  many: { object: o_Country, metadata: { apiName: "memberOfCountryType", displayName: "memberOfCountryType" } },
+  toMany: { object: o_CountryType, metadata: { apiName: "CountryMembers", displayName: "CountryMembers" } },
+});
+export const x_powertypeInstance_CountryType_CountryTypeType = defineLink({
+  apiName: "powertypeInstanceCountryTypeCountryTypeType",
+  description: "IDEAS powertypeInstance: CountryTypeType is the powertype of CountryType; a CountryTypeType individual has CountryType members.",
+  many: { object: o_CountryType, metadata: { apiName: "memberOfCountryTypeType", displayName: "memberOfCountryTypeType" } },
+  toMany: { object: o_CountryTypeType, metadata: { apiName: "CountryTypeMembers", displayName: "CountryTypeMembers" } },
+});
+export const x_powertypeInstance_Data_DataType = defineLink({
+  apiName: "powertypeInstanceDataDataType",
+  description: "IDEAS powertypeInstance: DataType is the powertype of Data; a DataType individual has Data members.",
+  many: { object: o_Data, metadata: { apiName: "memberOfDataType", displayName: "memberOfDataType" } },
+  toMany: { object: o_DataType, metadata: { apiName: "DataMembers", displayName: "DataMembers" } },
+});
+export const x_powertypeInstance_DomainInformation_DomainInformationType = defineLink({
+  apiName: "powertypeInstanceDomainInformationDomainInformationType",
+  description: "IDEAS powertypeInstance: DomainInformationType is the powertype of DomainInformation; a DomainInformationType individual has DomainInformation members.",
+  many: { object: o_DomainInformation, metadata: { apiName: "memberOfDomainInformationType", displayName: "memberOfDomainInformationType" } },
+  toMany: { object: o_DomainInformationType, metadata: { apiName: "DomainInformationMembers", displayName: "DomainInformationMembers" } },
+});
+export const x_powertypeInstance_EllipticalArea_EllipticalAreaType = defineLink({
+  apiName: "powertypeInstanceEllipticalAreaEllipticalAreaType",
+  description: "IDEAS powertypeInstance: EllipticalAreaType is the powertype of EllipticalArea; a EllipticalAreaType individual has EllipticalArea members.",
+  many: { object: o_EllipticalArea, metadata: { apiName: "memberOfEllipticalAreaType", displayName: "memberOfEllipticalAreaType" } },
+  toMany: { object: o_EllipticalAreaType, metadata: { apiName: "EllipticalAreaMembers", displayName: "EllipticalAreaMembers" } },
+});
+export const x_powertypeInstance_EllipticalAreaType_EllipticalAreaTypeType = defineLink({
+  apiName: "powertypeInstanceEllipticalAreaTypeEllipticalAreaTypeType",
+  description: "IDEAS powertypeInstance: EllipticalAreaTypeType is the powertype of EllipticalAreaType; a EllipticalAreaTypeType individual has EllipticalAreaType members.",
+  many: { object: o_EllipticalAreaType, metadata: { apiName: "memberOfEllipticalAreaTypeType", displayName: "memberOfEllipticalAreaTypeType" } },
+  toMany: { object: o_EllipticalAreaTypeType, metadata: { apiName: "EllipticalAreaTypeMembers", displayName: "EllipticalAreaTypeMembers" } },
+});
+export const x_powertypeInstance_Facility_FacilityType = defineLink({
+  apiName: "powertypeInstanceFacilityFacilityType",
+  description: "IDEAS powertypeInstance: FacilityType is the powertype of Facility; a FacilityType individual has Facility members.",
+  many: { object: o_Facility, metadata: { apiName: "memberOfFacilityType", displayName: "memberOfFacilityType" } },
+  toMany: { object: o_FacilityType, metadata: { apiName: "FacilityMembers", displayName: "FacilityMembers" } },
+});
+export const x_powertypeInstance_FacilityType_FacilityTypeType = defineLink({
+  apiName: "powertypeInstanceFacilityTypeFacilityTypeType",
+  description: "IDEAS powertypeInstance: FacilityTypeType is the powertype of FacilityType; a FacilityTypeType individual has FacilityType members.",
+  many: { object: o_FacilityType, metadata: { apiName: "memberOfFacilityTypeType", displayName: "memberOfFacilityTypeType" } },
+  toMany: { object: o_FacilityTypeType, metadata: { apiName: "FacilityTypeMembers", displayName: "FacilityTypeMembers" } },
+});
+export const x_powertypeInstance_FunctionalStandard_FunctionalStandardType = defineLink({
+  apiName: "powertypeInstanceFunctionalStandardFunctionalStandardType",
+  description: "IDEAS powertypeInstance: FunctionalStandardType is the powertype of FunctionalStandard; a FunctionalStandardType individual has FunctionalStandard members.",
+  many: { object: o_FunctionalStandard, metadata: { apiName: "memberOfFunctionalStandardType", displayName: "memberOfFunctionalStandardType" } },
+  toMany: { object: o_FunctionalStandardType, metadata: { apiName: "FunctionalStandardMembers", displayName: "FunctionalStandardMembers" } },
+});
+export const x_powertypeInstance_GeoFeature_GeoFeatureType = defineLink({
+  apiName: "powertypeInstanceGeoFeatureGeoFeatureType",
+  description: "IDEAS powertypeInstance: GeoFeatureType is the powertype of GeoFeature; a GeoFeatureType individual has GeoFeature members.",
+  many: { object: o_GeoFeature, metadata: { apiName: "memberOfGeoFeatureType", displayName: "memberOfGeoFeatureType" } },
+  toMany: { object: o_GeoFeatureType, metadata: { apiName: "GeoFeatureMembers", displayName: "GeoFeatureMembers" } },
+});
+export const x_powertypeInstance_GeoFeatureType_GeoFeatureTypeType = defineLink({
+  apiName: "powertypeInstanceGeoFeatureTypeGeoFeatureTypeType",
+  description: "IDEAS powertypeInstance: GeoFeatureTypeType is the powertype of GeoFeatureType; a GeoFeatureTypeType individual has GeoFeatureType members.",
+  many: { object: o_GeoFeatureType, metadata: { apiName: "memberOfGeoFeatureTypeType", displayName: "memberOfGeoFeatureTypeType" } },
+  toMany: { object: o_GeoFeatureTypeType, metadata: { apiName: "GeoFeatureTypeMembers", displayName: "GeoFeatureTypeMembers" } },
+});
+export const x_powertypeInstance_GeoPoliticalExtent_GeoPoliticalExtentType = defineLink({
+  apiName: "powertypeInstanceGeoPoliticalExtentGeoPoliticalExtentType",
+  description: "IDEAS powertypeInstance: GeoPoliticalExtentType is the powertype of GeoPoliticalExtent; a GeoPoliticalExtentType individual has GeoPoliticalExtent members.",
+  many: { object: o_GeoPoliticalExtent, metadata: { apiName: "memberOfGeoPoliticalExtentType", displayName: "memberOfGeoPoliticalExtentType" } },
+  toMany: { object: o_GeoPoliticalExtentType, metadata: { apiName: "GeoPoliticalExtentMembers", displayName: "GeoPoliticalExtentMembers" } },
+});
+export const x_powertypeInstance_GeoPoliticalExtentType_GeoPoliticalExtentTypeType = defineLink({
+  apiName: "powertypeInstanceGeoPoliticalExtentTypeGeoPoliticalExtentTypeType",
+  description: "IDEAS powertypeInstance: GeoPoliticalExtentTypeType is the powertype of GeoPoliticalExtentType; a GeoPoliticalExtentTypeType individual has GeoPoliticalExtentType members.",
+  many: { object: o_GeoPoliticalExtentType, metadata: { apiName: "memberOfGeoPoliticalExtentTypeType", displayName: "memberOfGeoPoliticalExtentTypeType" } },
+  toMany: { object: o_GeoPoliticalExtentTypeType, metadata: { apiName: "GeoPoliticalExtentTypeMembers", displayName: "GeoPoliticalExtentTypeMembers" } },
+});
+export const x_powertypeInstance_GeoStationaryPoint_GeoStationaryPointType = defineLink({
+  apiName: "powertypeInstanceGeoStationaryPointGeoStationaryPointType",
+  description: "IDEAS powertypeInstance: GeoStationaryPointType is the powertype of GeoStationaryPoint; a GeoStationaryPointType individual has GeoStationaryPoint members.",
+  many: { object: o_GeoStationaryPoint, metadata: { apiName: "memberOfGeoStationaryPointType", displayName: "memberOfGeoStationaryPointType" } },
+  toMany: { object: o_GeoStationaryPointType, metadata: { apiName: "GeoStationaryPointMembers", displayName: "GeoStationaryPointMembers" } },
+});
+export const x_powertypeInstance_GeoStationaryPointType_GeoStationaryPointTypeType = defineLink({
+  apiName: "powertypeInstanceGeoStationaryPointTypeGeoStationaryPointTypeType",
+  description: "IDEAS powertypeInstance: GeoStationaryPointTypeType is the powertype of GeoStationaryPointType; a GeoStationaryPointTypeType individual has GeoStationaryPointType members.",
+  many: { object: o_GeoStationaryPointType, metadata: { apiName: "memberOfGeoStationaryPointTypeType", displayName: "memberOfGeoStationaryPointTypeType" } },
+  toMany: { object: o_GeoStationaryPointTypeType, metadata: { apiName: "GeoStationaryPointTypeMembers", displayName: "GeoStationaryPointTypeMembers" } },
+});
+export const x_powertypeInstance_Guidance_GuidanceType = defineLink({
+  apiName: "powertypeInstanceGuidanceGuidanceType",
+  description: "IDEAS powertypeInstance: GuidanceType is the powertype of Guidance; a GuidanceType individual has Guidance members.",
+  many: { object: o_Guidance, metadata: { apiName: "memberOfGuidanceType", displayName: "memberOfGuidanceType" } },
+  toMany: { object: o_GuidanceType, metadata: { apiName: "GuidanceMembers", displayName: "GuidanceMembers" } },
+});
+export const x_powertypeInstance_Individual_IndividualType = defineLink({
+  apiName: "powertypeInstanceIndividualIndividualType",
+  description: "IDEAS powertypeInstance: IndividualType is the powertype of Individual; a IndividualType individual has Individual members.",
+  many: { object: o_Individual, metadata: { apiName: "memberOfIndividualType", displayName: "memberOfIndividualType" } },
+  toMany: { object: o_IndividualType, metadata: { apiName: "IndividualMembers", displayName: "IndividualMembers" } },
+});
+export const x_powertypeInstance_IndividualActivity_Activity = defineLink({
+  apiName: "powertypeInstanceIndividualActivityActivity",
+  description: "IDEAS powertypeInstance: Activity is the powertype of IndividualActivity; a Activity individual has IndividualActivity members.",
+  many: { object: o_IndividualActivity, metadata: { apiName: "memberOfActivity", displayName: "memberOfActivity" } },
+  toMany: { object: o_Activity, metadata: { apiName: "IndividualActivityMembers", displayName: "IndividualActivityMembers" } },
+});
+export const x_powertypeInstance_IndividualPerformer_Performer = defineLink({
+  apiName: "powertypeInstanceIndividualPerformerPerformer",
+  description: "IDEAS powertypeInstance: Performer is the powertype of IndividualPerformer; a Performer individual has IndividualPerformer members.",
+  many: { object: o_IndividualPerformer, metadata: { apiName: "memberOfPerformer", displayName: "memberOfPerformer" } },
+  toMany: { object: o_Performer, metadata: { apiName: "IndividualPerformerMembers", displayName: "IndividualPerformerMembers" } },
+});
+export const x_powertypeInstance_IndividualPersonRole_PersonRoleType = defineLink({
+  apiName: "powertypeInstanceIndividualPersonRolePersonRoleType",
+  description: "IDEAS powertypeInstance: PersonRoleType is the powertype of IndividualPersonRole; a PersonRoleType individual has IndividualPersonRole members.",
+  many: { object: o_IndividualPersonRole, metadata: { apiName: "memberOfPersonRoleType", displayName: "memberOfPersonRoleType" } },
+  toMany: { object: o_PersonRoleType, metadata: { apiName: "IndividualPersonRoleMembers", displayName: "IndividualPersonRoleMembers" } },
+});
+export const x_powertypeInstance_IndividualResource_Resource = defineLink({
+  apiName: "powertypeInstanceIndividualResourceResource",
+  description: "IDEAS powertypeInstance: Resource is the powertype of IndividualResource; a Resource individual has IndividualResource members.",
+  many: { object: o_IndividualResource, metadata: { apiName: "memberOfResource", displayName: "memberOfResource" } },
+  toMany: { object: o_Resource, metadata: { apiName: "IndividualResourceMembers", displayName: "IndividualResourceMembers" } },
+});
+export const x_powertypeInstance_IndividualType_IndividualTypeType = defineLink({
+  apiName: "powertypeInstanceIndividualTypeIndividualTypeType",
+  description: "IDEAS powertypeInstance: IndividualTypeType is the powertype of IndividualType; a IndividualTypeType individual has IndividualType members.",
+  many: { object: o_IndividualType, metadata: { apiName: "memberOfIndividualTypeType", displayName: "memberOfIndividualTypeType" } },
+  toMany: { object: o_IndividualTypeType, metadata: { apiName: "IndividualTypeMembers", displayName: "IndividualTypeMembers" } },
+});
+export const x_powertypeInstance_Information_InformationType = defineLink({
+  apiName: "powertypeInstanceInformationInformationType",
+  description: "IDEAS powertypeInstance: InformationType is the powertype of Information; a InformationType individual has Information members.",
+  many: { object: o_Information, metadata: { apiName: "memberOfInformationType", displayName: "memberOfInformationType" } },
+  toMany: { object: o_InformationType, metadata: { apiName: "InformationMembers", displayName: "InformationMembers" } },
+});
+export const x_powertypeInstance_Installation_InstallationType = defineLink({
+  apiName: "powertypeInstanceInstallationInstallationType",
+  description: "IDEAS powertypeInstance: InstallationType is the powertype of Installation; a InstallationType individual has Installation members.",
+  many: { object: o_Installation, metadata: { apiName: "memberOfInstallationType", displayName: "memberOfInstallationType" } },
+  toMany: { object: o_InstallationType, metadata: { apiName: "InstallationMembers", displayName: "InstallationMembers" } },
+});
+export const x_powertypeInstance_InstallationType_InstallationTypeType = defineLink({
+  apiName: "powertypeInstanceInstallationTypeInstallationTypeType",
+  description: "IDEAS powertypeInstance: InstallationTypeType is the powertype of InstallationType; a InstallationTypeType individual has InstallationType members.",
+  many: { object: o_InstallationType, metadata: { apiName: "memberOfInstallationTypeType", displayName: "memberOfInstallationTypeType" } },
+  toMany: { object: o_InstallationTypeType, metadata: { apiName: "InstallationTypeMembers", displayName: "InstallationTypeMembers" } },
+});
+export const x_powertypeInstance_Line_LineType = defineLink({
+  apiName: "powertypeInstanceLineLineType",
+  description: "IDEAS powertypeInstance: LineType is the powertype of Line; a LineType individual has Line members.",
+  many: { object: o_Line, metadata: { apiName: "memberOfLineType", displayName: "memberOfLineType" } },
+  toMany: { object: o_LineType, metadata: { apiName: "LineMembers", displayName: "LineMembers" } },
+});
+export const x_powertypeInstance_LineType_LineTypeType = defineLink({
+  apiName: "powertypeInstanceLineTypeLineTypeType",
+  description: "IDEAS powertypeInstance: LineTypeType is the powertype of LineType; a LineTypeType individual has LineType members.",
+  many: { object: o_LineType, metadata: { apiName: "memberOfLineTypeType", displayName: "memberOfLineTypeType" } },
+  toMany: { object: o_LineTypeType, metadata: { apiName: "LineTypeMembers", displayName: "LineTypeMembers" } },
+});
+export const x_powertypeInstance_Location_LocationType = defineLink({
+  apiName: "powertypeInstanceLocationLocationType",
+  description: "IDEAS powertypeInstance: LocationType is the powertype of Location; a LocationType individual has Location members.",
+  many: { object: o_Location, metadata: { apiName: "memberOfLocationType", displayName: "memberOfLocationType" } },
+  toMany: { object: o_LocationType, metadata: { apiName: "LocationMembers", displayName: "LocationMembers" } },
+});
+export const x_powertypeInstance_LocationType_LocationTypeType = defineLink({
+  apiName: "powertypeInstanceLocationTypeLocationTypeType",
+  description: "IDEAS powertypeInstance: LocationTypeType is the powertype of LocationType; a LocationTypeType individual has LocationType members.",
+  many: { object: o_LocationType, metadata: { apiName: "memberOfLocationTypeType", displayName: "memberOfLocationTypeType" } },
+  toMany: { object: o_LocationTypeType, metadata: { apiName: "LocationTypeMembers", displayName: "LocationTypeMembers" } },
+});
+export const x_powertypeInstance_MaintainabilityMeasure_MaintainabilityMeasureType = defineLink({
+  apiName: "powertypeInstanceMaintainabilityMeasureMaintainabilityMeasureType",
+  description: "IDEAS powertypeInstance: MaintainabilityMeasureType is the powertype of MaintainabilityMeasure; a MaintainabilityMeasureType individual has MaintainabilityMeasure members.",
+  many: { object: o_MaintainabilityMeasure, metadata: { apiName: "memberOfMaintainabilityMeasureType", displayName: "memberOfMaintainabilityMeasureType" } },
+  toMany: { object: o_MaintainabilityMeasureType, metadata: { apiName: "MaintainabilityMeasureMembers", displayName: "MaintainabilityMeasureMembers" } },
+});
+export const x_powertypeInstance_Materiel_MaterielType = defineLink({
+  apiName: "powertypeInstanceMaterielMaterielType",
+  description: "IDEAS powertypeInstance: MaterielType is the powertype of Materiel; a MaterielType individual has Materiel members.",
+  many: { object: o_Materiel, metadata: { apiName: "memberOfMaterielType", displayName: "memberOfMaterielType" } },
+  toMany: { object: o_MaterielType, metadata: { apiName: "MaterielMembers", displayName: "MaterielMembers" } },
+});
+export const x_powertypeInstance_Measure_MeasureType = defineLink({
+  apiName: "powertypeInstanceMeasureMeasureType",
+  description: "IDEAS powertypeInstance: MeasureType is the powertype of Measure; a MeasureType individual has Measure members.",
+  many: { object: o_Measure, metadata: { apiName: "memberOfMeasureType", displayName: "memberOfMeasureType" } },
+  toMany: { object: o_MeasureType, metadata: { apiName: "MeasureMembers", displayName: "MeasureMembers" } },
+});
+export const x_powertypeInstance_MeasureOfDesire_MeasureOfDesireType = defineLink({
+  apiName: "powertypeInstanceMeasureOfDesireMeasureOfDesireType",
+  description: "IDEAS powertypeInstance: MeasureOfDesireType is the powertype of MeasureOfDesire; a MeasureOfDesireType individual has MeasureOfDesire members.",
+  many: { object: o_MeasureOfDesire, metadata: { apiName: "memberOfMeasureOfDesireType", displayName: "memberOfMeasureOfDesireType" } },
+  toMany: { object: o_MeasureOfDesireType, metadata: { apiName: "MeasureOfDesireMembers", displayName: "MeasureOfDesireMembers" } },
+});
+export const x_powertypeInstance_MeasureOfEffect_MeasureOfEffectType = defineLink({
+  apiName: "powertypeInstanceMeasureOfEffectMeasureOfEffectType",
+  description: "IDEAS powertypeInstance: MeasureOfEffectType is the powertype of MeasureOfEffect; a MeasureOfEffectType individual has MeasureOfEffect members.",
+  many: { object: o_MeasureOfEffect, metadata: { apiName: "memberOfMeasureOfEffectType", displayName: "memberOfMeasureOfEffectType" } },
+  toMany: { object: o_MeasureOfEffectType, metadata: { apiName: "MeasureOfEffectMembers", displayName: "MeasureOfEffectMembers" } },
+});
+export const x_powertypeInstance_MeasureableSkill_MeasureableSkillType = defineLink({
+  apiName: "powertypeInstanceMeasureableSkillMeasureableSkillType",
+  description: "IDEAS powertypeInstance: MeasureableSkillType is the powertype of MeasureableSkill; a MeasureableSkillType individual has MeasureableSkill members.",
+  many: { object: o_MeasureableSkill, metadata: { apiName: "memberOfMeasureableSkillType", displayName: "memberOfMeasureableSkillType" } },
+  toMany: { object: o_MeasureableSkillType, metadata: { apiName: "MeasureableSkillMembers", displayName: "MeasureableSkillMembers" } },
+});
+export const x_powertypeInstance_Name_NameType = defineLink({
+  apiName: "powertypeInstanceNameNameType",
+  description: "IDEAS powertypeInstance: NameType is the powertype of Name; a NameType individual has Name members.",
+  many: { object: o_Name, metadata: { apiName: "memberOfNameType", displayName: "memberOfNameType" } },
+  toMany: { object: o_NameType, metadata: { apiName: "NameMembers", displayName: "NameMembers" } },
+});
+export const x_powertypeInstance_NeedsSatisfactionMeasure_NeedsSatisfactionMeasureType = defineLink({
+  apiName: "powertypeInstanceNeedsSatisfactionMeasureNeedsSatisfactionMeasureType",
+  description: "IDEAS powertypeInstance: NeedsSatisfactionMeasureType is the powertype of NeedsSatisfactionMeasure; a NeedsSatisfactionMeasureType individual has NeedsSatisfactionMeasure members.",
+  many: { object: o_NeedsSatisfactionMeasure, metadata: { apiName: "memberOfNeedsSatisfactionMeasureType", displayName: "memberOfNeedsSatisfactionMeasureType" } },
+  toMany: { object: o_NeedsSatisfactionMeasureType, metadata: { apiName: "NeedsSatisfactionMeasureMembers", displayName: "NeedsSatisfactionMeasureMembers" } },
+});
+export const x_powertypeInstance_Organization_OrganizationType = defineLink({
+  apiName: "powertypeInstanceOrganizationOrganizationType",
+  description: "IDEAS powertypeInstance: OrganizationType is the powertype of Organization; a OrganizationType individual has Organization members.",
+  many: { object: o_Organization, metadata: { apiName: "memberOfOrganizationType", displayName: "memberOfOrganizationType" } },
+  toMany: { object: o_OrganizationType, metadata: { apiName: "OrganizationMembers", displayName: "OrganizationMembers" } },
+});
+export const x_powertypeInstance_OrganizationType_OrganizationTypeType = defineLink({
+  apiName: "powertypeInstanceOrganizationTypeOrganizationTypeType",
+  description: "IDEAS powertypeInstance: OrganizationTypeType is the powertype of OrganizationType; a OrganizationTypeType individual has OrganizationType members.",
+  many: { object: o_OrganizationType, metadata: { apiName: "memberOfOrganizationTypeType", displayName: "memberOfOrganizationTypeType" } },
+  toMany: { object: o_OrganizationTypeType, metadata: { apiName: "OrganizationTypeMembers", displayName: "OrganizationTypeMembers" } },
+});
+export const x_powertypeInstance_OrganizationalMeasure_OrganizationalMeasureType = defineLink({
+  apiName: "powertypeInstanceOrganizationalMeasureOrganizationalMeasureType",
+  description: "IDEAS powertypeInstance: OrganizationalMeasureType is the powertype of OrganizationalMeasure; a OrganizationalMeasureType individual has OrganizationalMeasure members.",
+  many: { object: o_OrganizationalMeasure, metadata: { apiName: "memberOfOrganizationalMeasureType", displayName: "memberOfOrganizationalMeasureType" } },
+  toMany: { object: o_OrganizationalMeasureType, metadata: { apiName: "OrganizationalMeasureMembers", displayName: "OrganizationalMeasureMembers" } },
+});
+export const x_powertypeInstance_PedigreeInformation_PedigreeInformationType = defineLink({
+  apiName: "powertypeInstancePedigreeInformationPedigreeInformationType",
+  description: "IDEAS powertypeInstance: PedigreeInformationType is the powertype of PedigreeInformation; a PedigreeInformationType individual has PedigreeInformation members.",
+  many: { object: o_PedigreeInformation, metadata: { apiName: "memberOfPedigreeInformationType", displayName: "memberOfPedigreeInformationType" } },
+  toMany: { object: o_PedigreeInformationType, metadata: { apiName: "PedigreeInformationMembers", displayName: "PedigreeInformationMembers" } },
+});
+export const x_powertypeInstance_PerformanceMeasure_PerformanceMeasureType = defineLink({
+  apiName: "powertypeInstancePerformanceMeasurePerformanceMeasureType",
+  description: "IDEAS powertypeInstance: PerformanceMeasureType is the powertype of PerformanceMeasure; a PerformanceMeasureType individual has PerformanceMeasure members.",
+  many: { object: o_PerformanceMeasure, metadata: { apiName: "memberOfPerformanceMeasureType", displayName: "memberOfPerformanceMeasureType" } },
+  toMany: { object: o_PerformanceMeasureType, metadata: { apiName: "PerformanceMeasureMembers", displayName: "PerformanceMeasureMembers" } },
+});
+export const x_powertypeInstance_Performer_PerformerType = defineLink({
+  apiName: "powertypeInstancePerformerPerformerType",
+  description: "IDEAS powertypeInstance: PerformerType is the powertype of Performer; a PerformerType individual has Performer members.",
+  many: { object: o_Performer, metadata: { apiName: "memberOfPerformerType", displayName: "memberOfPerformerType" } },
+  toMany: { object: o_PerformerType, metadata: { apiName: "PerformerMembers", displayName: "PerformerMembers" } },
+});
+export const x_powertypeInstance_PersonRoleType_PersonRoleTypeType = defineLink({
+  apiName: "powertypeInstancePersonRoleTypePersonRoleTypeType",
+  description: "IDEAS powertypeInstance: PersonRoleTypeType is the powertype of PersonRoleType; a PersonRoleTypeType individual has PersonRoleType members.",
+  many: { object: o_PersonRoleType, metadata: { apiName: "memberOfPersonRoleTypeType", displayName: "memberOfPersonRoleTypeType" } },
+  toMany: { object: o_PersonRoleTypeType, metadata: { apiName: "PersonRoleTypeMembers", displayName: "PersonRoleTypeMembers" } },
+});
+export const x_powertypeInstance_PhysicalMeasure_PhysicalMeasureType = defineLink({
+  apiName: "powertypeInstancePhysicalMeasurePhysicalMeasureType",
+  description: "IDEAS powertypeInstance: PhysicalMeasureType is the powertype of PhysicalMeasure; a PhysicalMeasureType individual has PhysicalMeasure members.",
+  many: { object: o_PhysicalMeasure, metadata: { apiName: "memberOfPhysicalMeasureType", displayName: "memberOfPhysicalMeasureType" } },
+  toMany: { object: o_PhysicalMeasureType, metadata: { apiName: "PhysicalMeasureMembers", displayName: "PhysicalMeasureMembers" } },
+});
+export const x_powertypeInstance_PlanarSurface_PlanarSurfaceType = defineLink({
+  apiName: "powertypeInstancePlanarSurfacePlanarSurfaceType",
+  description: "IDEAS powertypeInstance: PlanarSurfaceType is the powertype of PlanarSurface; a PlanarSurfaceType individual has PlanarSurface members.",
+  many: { object: o_PlanarSurface, metadata: { apiName: "memberOfPlanarSurfaceType", displayName: "memberOfPlanarSurfaceType" } },
+  toMany: { object: o_PlanarSurfaceType, metadata: { apiName: "PlanarSurfaceMembers", displayName: "PlanarSurfaceMembers" } },
+});
+export const x_powertypeInstance_PlanarSurfaceType_PlanarSurfaceTypeType = defineLink({
+  apiName: "powertypeInstancePlanarSurfaceTypePlanarSurfaceTypeType",
+  description: "IDEAS powertypeInstance: PlanarSurfaceTypeType is the powertype of PlanarSurfaceType; a PlanarSurfaceTypeType individual has PlanarSurfaceType members.",
+  many: { object: o_PlanarSurfaceType, metadata: { apiName: "memberOfPlanarSurfaceTypeType", displayName: "memberOfPlanarSurfaceTypeType" } },
+  toMany: { object: o_PlanarSurfaceTypeType, metadata: { apiName: "PlanarSurfaceTypeMembers", displayName: "PlanarSurfaceTypeMembers" } },
+});
+export const x_powertypeInstance_Point_PointType = defineLink({
+  apiName: "powertypeInstancePointPointType",
+  description: "IDEAS powertypeInstance: PointType is the powertype of Point; a PointType individual has Point members.",
+  many: { object: o_Point, metadata: { apiName: "memberOfPointType", displayName: "memberOfPointType" } },
+  toMany: { object: o_PointType, metadata: { apiName: "PointMembers", displayName: "PointMembers" } },
+});
+export const x_powertypeInstance_PointType_PointTypeType = defineLink({
+  apiName: "powertypeInstancePointTypePointTypeType",
+  description: "IDEAS powertypeInstance: PointTypeType is the powertype of PointType; a PointTypeType individual has PointType members.",
+  many: { object: o_PointType, metadata: { apiName: "memberOfPointTypeType", displayName: "memberOfPointTypeType" } },
+  toMany: { object: o_PointTypeType, metadata: { apiName: "PointTypeMembers", displayName: "PointTypeMembers" } },
+});
+export const x_powertypeInstance_PolygonArea_PolygonAreaType = defineLink({
+  apiName: "powertypeInstancePolygonAreaPolygonAreaType",
+  description: "IDEAS powertypeInstance: PolygonAreaType is the powertype of PolygonArea; a PolygonAreaType individual has PolygonArea members.",
+  many: { object: o_PolygonArea, metadata: { apiName: "memberOfPolygonAreaType", displayName: "memberOfPolygonAreaType" } },
+  toMany: { object: o_PolygonAreaType, metadata: { apiName: "PolygonAreaMembers", displayName: "PolygonAreaMembers" } },
+});
+export const x_powertypeInstance_PolygonAreaType_PolygonAreaTypeType = defineLink({
+  apiName: "powertypeInstancePolygonAreaTypePolygonAreaTypeType",
+  description: "IDEAS powertypeInstance: PolygonAreaTypeType is the powertype of PolygonAreaType; a PolygonAreaTypeType individual has PolygonAreaType members.",
+  many: { object: o_PolygonAreaType, metadata: { apiName: "memberOfPolygonAreaTypeType", displayName: "memberOfPolygonAreaTypeType" } },
+  toMany: { object: o_PolygonAreaTypeType, metadata: { apiName: "PolygonAreaTypeMembers", displayName: "PolygonAreaTypeMembers" } },
+});
+export const x_powertypeInstance_Port_PortType = defineLink({
+  apiName: "powertypeInstancePortPortType",
+  description: "IDEAS powertypeInstance: PortType is the powertype of Port; a PortType individual has Port members.",
+  many: { object: o_Port, metadata: { apiName: "memberOfPortType", displayName: "memberOfPortType" } },
+  toMany: { object: o_PortType, metadata: { apiName: "PortMembers", displayName: "PortMembers" } },
+});
+export const x_powertypeInstance_PositionReferenceFrame_PositionReferenceFrameType = defineLink({
+  apiName: "powertypeInstancePositionReferenceFramePositionReferenceFrameType",
+  description: "IDEAS powertypeInstance: PositionReferenceFrameType is the powertype of PositionReferenceFrame; a PositionReferenceFrameType individual has PositionReferenceFrame members.",
+  many: { object: o_PositionReferenceFrame, metadata: { apiName: "memberOfPositionReferenceFrameType", displayName: "memberOfPositionReferenceFrameType" } },
+  toMany: { object: o_PositionReferenceFrameType, metadata: { apiName: "PositionReferenceFrameMembers", displayName: "PositionReferenceFrameMembers" } },
+});
+export const x_powertypeInstance_Project_ProjectType = defineLink({
+  apiName: "powertypeInstanceProjectProjectType",
+  description: "IDEAS powertypeInstance: ProjectType is the powertype of Project; a ProjectType individual has Project members.",
+  many: { object: o_Project, metadata: { apiName: "memberOfProjectType", displayName: "memberOfProjectType" } },
+  toMany: { object: o_ProjectType, metadata: { apiName: "ProjectMembers", displayName: "ProjectMembers" } },
+});
+export const x_powertypeInstance_ProjectType_ProjectTypeType = defineLink({
+  apiName: "powertypeInstanceProjectTypeProjectTypeType",
+  description: "IDEAS powertypeInstance: ProjectTypeType is the powertype of ProjectType; a ProjectTypeType individual has ProjectType members.",
+  many: { object: o_ProjectType, metadata: { apiName: "memberOfProjectTypeType", displayName: "memberOfProjectTypeType" } },
+  toMany: { object: o_ProjectTypeType, metadata: { apiName: "ProjectTypeMembers", displayName: "ProjectTypeMembers" } },
+});
+export const x_powertypeInstance_Property_PropertyType = defineLink({
+  apiName: "powertypeInstancePropertyPropertyType",
+  description: "IDEAS powertypeInstance: PropertyType is the powertype of Property; a PropertyType individual has Property members.",
+  many: { object: o_Property, metadata: { apiName: "memberOfPropertyType", displayName: "memberOfPropertyType" } },
+  toMany: { object: o_PropertyType, metadata: { apiName: "PropertyMembers", displayName: "PropertyMembers" } },
+});
+export const x_powertypeInstance_RealProperty_RealPropertyType = defineLink({
+  apiName: "powertypeInstanceRealPropertyRealPropertyType",
+  description: "IDEAS powertypeInstance: RealPropertyType is the powertype of RealProperty; a RealPropertyType individual has RealProperty members.",
+  many: { object: o_RealProperty, metadata: { apiName: "memberOfRealPropertyType", displayName: "memberOfRealPropertyType" } },
+  toMany: { object: o_RealPropertyType, metadata: { apiName: "RealPropertyMembers", displayName: "RealPropertyMembers" } },
+});
+export const x_powertypeInstance_RealPropertyType_RealPropertyTypeType = defineLink({
+  apiName: "powertypeInstanceRealPropertyTypeRealPropertyTypeType",
+  description: "IDEAS powertypeInstance: RealPropertyTypeType is the powertype of RealPropertyType; a RealPropertyTypeType individual has RealPropertyType members.",
+  many: { object: o_RealPropertyType, metadata: { apiName: "memberOfRealPropertyTypeType", displayName: "memberOfRealPropertyTypeType" } },
+  toMany: { object: o_RealPropertyTypeType, metadata: { apiName: "RealPropertyTypeMembers", displayName: "RealPropertyTypeMembers" } },
+});
+export const x_powertypeInstance_RectangularArea_RectangularAreaType = defineLink({
+  apiName: "powertypeInstanceRectangularAreaRectangularAreaType",
+  description: "IDEAS powertypeInstance: RectangularAreaType is the powertype of RectangularArea; a RectangularAreaType individual has RectangularArea members.",
+  many: { object: o_RectangularArea, metadata: { apiName: "memberOfRectangularAreaType", displayName: "memberOfRectangularAreaType" } },
+  toMany: { object: o_RectangularAreaType, metadata: { apiName: "RectangularAreaMembers", displayName: "RectangularAreaMembers" } },
+});
+export const x_powertypeInstance_RectangularAreaType_RectangularAreaTypeType = defineLink({
+  apiName: "powertypeInstanceRectangularAreaTypeRectangularAreaTypeType",
+  description: "IDEAS powertypeInstance: RectangularAreaTypeType is the powertype of RectangularAreaType; a RectangularAreaTypeType individual has RectangularAreaType members.",
+  many: { object: o_RectangularAreaType, metadata: { apiName: "memberOfRectangularAreaTypeType", displayName: "memberOfRectangularAreaTypeType" } },
+  toMany: { object: o_RectangularAreaTypeType, metadata: { apiName: "RectangularAreaTypeMembers", displayName: "RectangularAreaTypeMembers" } },
+});
+export const x_powertypeInstance_RegionOfCountry_RegionOfCountryType = defineLink({
+  apiName: "powertypeInstanceRegionOfCountryRegionOfCountryType",
+  description: "IDEAS powertypeInstance: RegionOfCountryType is the powertype of RegionOfCountry; a RegionOfCountryType individual has RegionOfCountry members.",
+  many: { object: o_RegionOfCountry, metadata: { apiName: "memberOfRegionOfCountryType", displayName: "memberOfRegionOfCountryType" } },
+  toMany: { object: o_RegionOfCountryType, metadata: { apiName: "RegionOfCountryMembers", displayName: "RegionOfCountryMembers" } },
+});
+export const x_powertypeInstance_RegionOfCountryType_RegionOfCountryTypeType = defineLink({
+  apiName: "powertypeInstanceRegionOfCountryTypeRegionOfCountryTypeType",
+  description: "IDEAS powertypeInstance: RegionOfCountryTypeType is the powertype of RegionOfCountryType; a RegionOfCountryTypeType individual has RegionOfCountryType members.",
+  many: { object: o_RegionOfCountryType, metadata: { apiName: "memberOfRegionOfCountryTypeType", displayName: "memberOfRegionOfCountryTypeType" } },
+  toMany: { object: o_RegionOfCountryTypeType, metadata: { apiName: "RegionOfCountryTypeMembers", displayName: "RegionOfCountryTypeMembers" } },
+});
+export const x_powertypeInstance_RegionOfWorld_RegionOfWorldType = defineLink({
+  apiName: "powertypeInstanceRegionOfWorldRegionOfWorldType",
+  description: "IDEAS powertypeInstance: RegionOfWorldType is the powertype of RegionOfWorld; a RegionOfWorldType individual has RegionOfWorld members.",
+  many: { object: o_RegionOfWorld, metadata: { apiName: "memberOfRegionOfWorldType", displayName: "memberOfRegionOfWorldType" } },
+  toMany: { object: o_RegionOfWorldType, metadata: { apiName: "RegionOfWorldMembers", displayName: "RegionOfWorldMembers" } },
+});
+export const x_powertypeInstance_RegionOfWorldType_RegionOfWorldTypeType = defineLink({
+  apiName: "powertypeInstanceRegionOfWorldTypeRegionOfWorldTypeType",
+  description: "IDEAS powertypeInstance: RegionOfWorldTypeType is the powertype of RegionOfWorldType; a RegionOfWorldTypeType individual has RegionOfWorldType members.",
+  many: { object: o_RegionOfWorldType, metadata: { apiName: "memberOfRegionOfWorldTypeType", displayName: "memberOfRegionOfWorldTypeType" } },
+  toMany: { object: o_RegionOfWorldTypeType, metadata: { apiName: "RegionOfWorldTypeMembers", displayName: "RegionOfWorldTypeMembers" } },
+});
+export const x_powertypeInstance_Representation_RepresentationType = defineLink({
+  apiName: "powertypeInstanceRepresentationRepresentationType",
+  description: "IDEAS powertypeInstance: RepresentationType is the powertype of Representation; a RepresentationType individual has Representation members.",
+  many: { object: o_Representation, metadata: { apiName: "memberOfRepresentationType", displayName: "memberOfRepresentationType" } },
+  toMany: { object: o_RepresentationType, metadata: { apiName: "RepresentationMembers", displayName: "RepresentationMembers" } },
+});
+export const x_powertypeInstance_Resource_ResourceType = defineLink({
+  apiName: "powertypeInstanceResourceResourceType",
+  description: "IDEAS powertypeInstance: ResourceType is the powertype of Resource; a ResourceType individual has Resource members.",
+  many: { object: o_Resource, metadata: { apiName: "memberOfResourceType", displayName: "memberOfResourceType" } },
+  toMany: { object: o_ResourceType, metadata: { apiName: "ResourceMembers", displayName: "ResourceMembers" } },
+});
+export const x_powertypeInstance_Rule_RuleType = defineLink({
+  apiName: "powertypeInstanceRuleRuleType",
+  description: "IDEAS powertypeInstance: RuleType is the powertype of Rule; a RuleType individual has Rule members.",
+  many: { object: o_Rule, metadata: { apiName: "memberOfRuleType", displayName: "memberOfRuleType" } },
+  toMany: { object: o_RuleType, metadata: { apiName: "RuleMembers", displayName: "RuleMembers" } },
+});
+export const x_powertypeInstance_SecurityAttributesGroup_SecurityAttributesGroupType = defineLink({
+  apiName: "powertypeInstanceSecurityAttributesGroupSecurityAttributesGroupType",
+  description: "IDEAS powertypeInstance: SecurityAttributesGroupType is the powertype of SecurityAttributesGroup; a SecurityAttributesGroupType individual has SecurityAttributesGroup members.",
+  many: { object: o_SecurityAttributesGroup, metadata: { apiName: "memberOfSecurityAttributesGroupType", displayName: "memberOfSecurityAttributesGroupType" } },
+  toMany: { object: o_SecurityAttributesGroupType, metadata: { apiName: "SecurityAttributesGroupMembers", displayName: "SecurityAttributesGroupMembers" } },
+});
+export const x_powertypeInstance_Service_ServiceType = defineLink({
+  apiName: "powertypeInstanceServiceServiceType",
+  description: "IDEAS powertypeInstance: ServiceType is the powertype of Service; a ServiceType individual has Service members.",
+  many: { object: o_Service, metadata: { apiName: "memberOfServiceType", displayName: "memberOfServiceType" } },
+  toMany: { object: o_ServiceType, metadata: { apiName: "ServiceMembers", displayName: "ServiceMembers" } },
+});
+export const x_powertypeInstance_ServiceDescription_ServiceDescriptionType = defineLink({
+  apiName: "powertypeInstanceServiceDescriptionServiceDescriptionType",
+  description: "IDEAS powertypeInstance: ServiceDescriptionType is the powertype of ServiceDescription; a ServiceDescriptionType individual has ServiceDescription members.",
+  many: { object: o_ServiceDescription, metadata: { apiName: "memberOfServiceDescriptionType", displayName: "memberOfServiceDescriptionType" } },
+  toMany: { object: o_ServiceDescriptionType, metadata: { apiName: "ServiceDescriptionMembers", displayName: "ServiceDescriptionMembers" } },
+});
+export const x_powertypeInstance_ServiceLevel_ServiceLevelType = defineLink({
+  apiName: "powertypeInstanceServiceLevelServiceLevelType",
+  description: "IDEAS powertypeInstance: ServiceLevelType is the powertype of ServiceLevel; a ServiceLevelType individual has ServiceLevel members.",
+  many: { object: o_ServiceLevel, metadata: { apiName: "memberOfServiceLevelType", displayName: "memberOfServiceLevelType" } },
+  toMany: { object: o_ServiceLevelType, metadata: { apiName: "ServiceLevelMembers", displayName: "ServiceLevelMembers" } },
+});
+export const x_powertypeInstance_ServicePort_ServicePortType = defineLink({
+  apiName: "powertypeInstanceServicePortServicePortType",
+  description: "IDEAS powertypeInstance: ServicePortType is the powertype of ServicePort; a ServicePortType individual has ServicePort members.",
+  many: { object: o_ServicePort, metadata: { apiName: "memberOfServicePortType", displayName: "memberOfServicePortType" } },
+  toMany: { object: o_ServicePortType, metadata: { apiName: "ServicePortMembers", displayName: "ServicePortMembers" } },
+});
+export const x_powertypeInstance_Sign_SignType = defineLink({
+  apiName: "powertypeInstanceSignSignType",
+  description: "IDEAS powertypeInstance: SignType is the powertype of Sign; a SignType individual has Sign members.",
+  many: { object: o_Sign, metadata: { apiName: "memberOfSignType", displayName: "memberOfSignType" } },
+  toMany: { object: o_SignType, metadata: { apiName: "SignMembers", displayName: "SignMembers" } },
+});
+export const x_powertypeInstance_SignType_SignTypeType = defineLink({
+  apiName: "powertypeInstanceSignTypeSignTypeType",
+  description: "IDEAS powertypeInstance: SignTypeType is the powertype of SignType; a SignTypeType individual has SignType members.",
+  many: { object: o_SignType, metadata: { apiName: "memberOfSignTypeType", displayName: "memberOfSignTypeType" } },
+  toMany: { object: o_SignTypeType, metadata: { apiName: "SignTypeMembers", displayName: "SignTypeMembers" } },
+});
+export const x_powertypeInstance_Site_SiteType = defineLink({
+  apiName: "powertypeInstanceSiteSiteType",
+  description: "IDEAS powertypeInstance: SiteType is the powertype of Site; a SiteType individual has Site members.",
+  many: { object: o_Site, metadata: { apiName: "memberOfSiteType", displayName: "memberOfSiteType" } },
+  toMany: { object: o_SiteType, metadata: { apiName: "SiteMembers", displayName: "SiteMembers" } },
+});
+export const x_powertypeInstance_SiteType_SiteTypeType = defineLink({
+  apiName: "powertypeInstanceSiteTypeSiteTypeType",
+  description: "IDEAS powertypeInstance: SiteTypeType is the powertype of SiteType; a SiteTypeType individual has SiteType members.",
+  many: { object: o_SiteType, metadata: { apiName: "memberOfSiteTypeType", displayName: "memberOfSiteTypeType" } },
+  toMany: { object: o_SiteTypeType, metadata: { apiName: "SiteTypeMembers", displayName: "SiteTypeMembers" } },
+});
+export const x_powertypeInstance_Skill_SkillType = defineLink({
+  apiName: "powertypeInstanceSkillSkillType",
+  description: "IDEAS powertypeInstance: SkillType is the powertype of Skill; a SkillType individual has Skill members.",
+  many: { object: o_Skill, metadata: { apiName: "memberOfSkillType", displayName: "memberOfSkillType" } },
+  toMany: { object: o_SkillType, metadata: { apiName: "SkillMembers", displayName: "SkillMembers" } },
+});
+export const x_powertypeInstance_SolidVolume_SolidVolumeType = defineLink({
+  apiName: "powertypeInstanceSolidVolumeSolidVolumeType",
+  description: "IDEAS powertypeInstance: SolidVolumeType is the powertype of SolidVolume; a SolidVolumeType individual has SolidVolume members.",
+  many: { object: o_SolidVolume, metadata: { apiName: "memberOfSolidVolumeType", displayName: "memberOfSolidVolumeType" } },
+  toMany: { object: o_SolidVolumeType, metadata: { apiName: "SolidVolumeMembers", displayName: "SolidVolumeMembers" } },
+});
+export const x_powertypeInstance_SolidVolumeType_SolidVolumeTypeType = defineLink({
+  apiName: "powertypeInstanceSolidVolumeTypeSolidVolumeTypeType",
+  description: "IDEAS powertypeInstance: SolidVolumeTypeType is the powertype of SolidVolumeType; a SolidVolumeTypeType individual has SolidVolumeType members.",
+  many: { object: o_SolidVolumeType, metadata: { apiName: "memberOfSolidVolumeTypeType", displayName: "memberOfSolidVolumeTypeType" } },
+  toMany: { object: o_SolidVolumeTypeType, metadata: { apiName: "SolidVolumeTypeMembers", displayName: "SolidVolumeTypeMembers" } },
+});
+export const x_powertypeInstance_SpatialMeasure_SpatialMeasureType = defineLink({
+  apiName: "powertypeInstanceSpatialMeasureSpatialMeasureType",
+  description: "IDEAS powertypeInstance: SpatialMeasureType is the powertype of SpatialMeasure; a SpatialMeasureType individual has SpatialMeasure members.",
+  many: { object: o_SpatialMeasure, metadata: { apiName: "memberOfSpatialMeasureType", displayName: "memberOfSpatialMeasureType" } },
+  toMany: { object: o_SpatialMeasureType, metadata: { apiName: "SpatialMeasureMembers", displayName: "SpatialMeasureMembers" } },
+});
+export const x_powertypeInstance_Standard_StandardType = defineLink({
+  apiName: "powertypeInstanceStandardStandardType",
+  description: "IDEAS powertypeInstance: StandardType is the powertype of Standard; a StandardType individual has Standard members.",
+  many: { object: o_Standard, metadata: { apiName: "memberOfStandardType", displayName: "memberOfStandardType" } },
+  toMany: { object: o_StandardType, metadata: { apiName: "StandardMembers", displayName: "StandardMembers" } },
+});
+export const x_powertypeInstance_Surface_SurfaceType = defineLink({
+  apiName: "powertypeInstanceSurfaceSurfaceType",
+  description: "IDEAS powertypeInstance: SurfaceType is the powertype of Surface; a SurfaceType individual has Surface members.",
+  many: { object: o_Surface, metadata: { apiName: "memberOfSurfaceType", displayName: "memberOfSurfaceType" } },
+  toMany: { object: o_SurfaceType, metadata: { apiName: "SurfaceMembers", displayName: "SurfaceMembers" } },
+});
+export const x_powertypeInstance_SurfaceType_SurfaceTypeType = defineLink({
+  apiName: "powertypeInstanceSurfaceTypeSurfaceTypeType",
+  description: "IDEAS powertypeInstance: SurfaceTypeType is the powertype of SurfaceType; a SurfaceTypeType individual has SurfaceType members.",
+  many: { object: o_SurfaceType, metadata: { apiName: "memberOfSurfaceTypeType", displayName: "memberOfSurfaceTypeType" } },
+  toMany: { object: o_SurfaceTypeType, metadata: { apiName: "SurfaceTypeMembers", displayName: "SurfaceTypeMembers" } },
+});
+export const x_powertypeInstance_System_SystemType = defineLink({
+  apiName: "powertypeInstanceSystemSystemType",
+  description: "IDEAS powertypeInstance: SystemType is the powertype of System; a SystemType individual has System members.",
+  many: { object: o_System, metadata: { apiName: "memberOfSystemType", displayName: "memberOfSystemType" } },
+  toMany: { object: o_SystemType, metadata: { apiName: "SystemMembers", displayName: "SystemMembers" } },
+});
+export const x_powertypeInstance_TechnicalStandard_TechnicalStandardType = defineLink({
+  apiName: "powertypeInstanceTechnicalStandardTechnicalStandardType",
+  description: "IDEAS powertypeInstance: TechnicalStandardType is the powertype of TechnicalStandard; a TechnicalStandardType individual has TechnicalStandard members.",
+  many: { object: o_TechnicalStandard, metadata: { apiName: "memberOfTechnicalStandardType", displayName: "memberOfTechnicalStandardType" } },
+  toMany: { object: o_TechnicalStandardType, metadata: { apiName: "TechnicalStandardMembers", displayName: "TechnicalStandardMembers" } },
+});
+export const x_powertypeInstance_TemporalMeasure_TemporalMeasureType = defineLink({
+  apiName: "powertypeInstanceTemporalMeasureTemporalMeasureType",
+  description: "IDEAS powertypeInstance: TemporalMeasureType is the powertype of TemporalMeasure; a TemporalMeasureType individual has TemporalMeasure members.",
+  many: { object: o_TemporalMeasure, metadata: { apiName: "memberOfTemporalMeasureType", displayName: "memberOfTemporalMeasureType" } },
+  toMany: { object: o_TemporalMeasureType, metadata: { apiName: "TemporalMeasureMembers", displayName: "TemporalMeasureMembers" } },
+});
+export const x_powertypeInstance_Vision_VisionType = defineLink({
+  apiName: "powertypeInstanceVisionVisionType",
+  description: "IDEAS powertypeInstance: VisionType is the powertype of Vision; a VisionType individual has Vision members.",
+  many: { object: o_Vision, metadata: { apiName: "memberOfVisionType", displayName: "memberOfVisionType" } },
+  toMany: { object: o_VisionType, metadata: { apiName: "VisionMembers", displayName: "VisionMembers" } },
+});
+export const x_powertypeInstance_beforeAfter_BeforeAfterType = defineLink({
+  apiName: "powertypeInstanceBeforeAfterBeforeAfterType",
+  description: "IDEAS powertypeInstance: BeforeAfterType is the powertype of beforeAfter; a BeforeAfterType individual has beforeAfter members.",
+  many: { object: o_beforeAfter, metadata: { apiName: "memberOfBeforeAfterType", displayName: "memberOfBeforeAfterType" } },
+  toMany: { object: o_BeforeAfterType, metadata: { apiName: "beforeAfterMembers", displayName: "beforeAfterMembers" } },
+});
+export const x_powertypeInstance_couple_CoupleType = defineLink({
+  apiName: "powertypeInstanceCoupleCoupleType",
+  description: "IDEAS powertypeInstance: CoupleType is the powertype of couple; a CoupleType individual has couple members.",
+  many: { object: o_couple, metadata: { apiName: "memberOfCoupleType", displayName: "memberOfCoupleType" } },
+  toMany: { object: o_CoupleType, metadata: { apiName: "coupleMembers", displayName: "coupleMembers" } },
+});
+export const x_powertypeInstance_endBoundary_EndBoundaryType = defineLink({
+  apiName: "powertypeInstanceEndBoundaryEndBoundaryType",
+  description: "IDEAS powertypeInstance: EndBoundaryType is the powertype of endBoundary; a EndBoundaryType individual has endBoundary members.",
+  many: { object: o_endBoundary, metadata: { apiName: "memberOfEndBoundaryType", displayName: "memberOfEndBoundaryType" } },
+  toMany: { object: o_EndBoundaryType, metadata: { apiName: "endBoundaryMembers", displayName: "endBoundaryMembers" } },
+});
+export const x_powertypeInstance_individualResourceInLocation_resourceInLocationType = defineLink({
+  apiName: "powertypeInstanceIndividualResourceInLocationResourceInLocationType",
+  description: "IDEAS powertypeInstance: resourceInLocationType is the powertype of individualResourceInLocation; a resourceInLocationType individual has individualResourceInLocation members.",
+  many: { object: o_individualResourceInLocation, metadata: { apiName: "memberOfResourceInLocationType", displayName: "memberOfResourceInLocationType" } },
+  toMany: { object: o_resourceInLocationType, metadata: { apiName: "individualResourceInLocationMembers", displayName: "individualResourceInLocationMembers" } },
+});
+export const x_powertypeInstance_overlap_OverlapType = defineLink({
+  apiName: "powertypeInstanceOverlapOverlapType",
+  description: "IDEAS powertypeInstance: OverlapType is the powertype of overlap; a OverlapType individual has overlap members.",
+  many: { object: o_overlap, metadata: { apiName: "memberOfOverlapType", displayName: "memberOfOverlapType" } },
+  toMany: { object: o_OverlapType, metadata: { apiName: "overlapMembers", displayName: "overlapMembers" } },
+});
+export const x_powertypeInstance_startBoundary_StartBoundaryType = defineLink({
+  apiName: "powertypeInstanceStartBoundaryStartBoundaryType",
+  description: "IDEAS powertypeInstance: StartBoundaryType is the powertype of startBoundary; a StartBoundaryType individual has startBoundary members.",
+  many: { object: o_startBoundary, metadata: { apiName: "memberOfStartBoundaryType", displayName: "memberOfStartBoundaryType" } },
+  toMany: { object: o_StartBoundaryType, metadata: { apiName: "startBoundaryMembers", displayName: "startBoundaryMembers" } },
+});
+export const x_powertypeInstance_temporalBoundary_TemporalBoundaryType = defineLink({
+  apiName: "powertypeInstanceTemporalBoundaryTemporalBoundaryType",
+  description: "IDEAS powertypeInstance: TemporalBoundaryType is the powertype of temporalBoundary; a TemporalBoundaryType individual has temporalBoundary members.",
+  many: { object: o_temporalBoundary, metadata: { apiName: "memberOfTemporalBoundaryType", displayName: "memberOfTemporalBoundaryType" } },
+  toMany: { object: o_TemporalBoundaryType, metadata: { apiName: "temporalBoundaryMembers", displayName: "temporalBoundaryMembers" } },
+});
+export const x_powertypeInstance_temporalWholePart_TemporalWholePartType = defineLink({
+  apiName: "powertypeInstanceTemporalWholePartTemporalWholePartType",
+  description: "IDEAS powertypeInstance: TemporalWholePartType is the powertype of temporalWholePart; a TemporalWholePartType individual has temporalWholePart members.",
+  many: { object: o_temporalWholePart, metadata: { apiName: "memberOfTemporalWholePartType", displayName: "memberOfTemporalWholePartType" } },
+  toMany: { object: o_TemporalWholePartType, metadata: { apiName: "temporalWholePartMembers", displayName: "temporalWholePartMembers" } },
+});
+export const x_powertypeInstance_tuple_TupleType = defineLink({
+  apiName: "powertypeInstanceTupleTupleType",
+  description: "IDEAS powertypeInstance: TupleType is the powertype of tuple; a TupleType individual has tuple members.",
+  many: { object: o_tuple, metadata: { apiName: "memberOfTupleType", displayName: "memberOfTupleType" } },
+  toMany: { object: o_TupleType, metadata: { apiName: "tupleMembers", displayName: "tupleMembers" } },
+});
+export const x_powertypeInstance_wholePart_WholePartType = defineLink({
+  apiName: "powertypeInstanceWholePartWholePartType",
+  description: "IDEAS powertypeInstance: WholePartType is the powertype of wholePart; a WholePartType individual has wholePart members.",
+  many: { object: o_wholePart, metadata: { apiName: "memberOfWholePartType", displayName: "memberOfWholePartType" } },
+  toMany: { object: o_WholePartType, metadata: { apiName: "wholePartMembers", displayName: "wholePartMembers" } },
+});
+export const x_typeInstance_Individual_SingletonIndividualType = defineLink({
+  apiName: "typeInstanceIndividualSingletonIndividualType",
+  description: "IDEAS typeInstance: Individual is an instance of SingletonIndividualType; a Individual individual is a member of a SingletonIndividualType individual.",
+  many: { object: o_Individual, metadata: { apiName: "memberOfSingletonIndividualType", displayName: "memberOfSingletonIndividualType" } },
+  toMany: { object: o_SingletonIndividualType, metadata: { apiName: "IndividualMembers", displayName: "IndividualMembers" } },
+});
+export const x_typeInstance_IndividualActivity_SingletonActivity = defineLink({
+  apiName: "typeInstanceIndividualActivitySingletonActivity",
+  description: "IDEAS typeInstance: IndividualActivity is an instance of SingletonActivity; a IndividualActivity individual is a member of a SingletonActivity individual.",
+  many: { object: o_IndividualActivity, metadata: { apiName: "memberOfSingletonActivity", displayName: "memberOfSingletonActivity" } },
+  toMany: { object: o_SingletonActivity, metadata: { apiName: "IndividualActivityMembers", displayName: "IndividualActivityMembers" } },
+});
+export const x_typeInstance_IndividualResource_SingletonResource = defineLink({
+  apiName: "typeInstanceIndividualResourceSingletonResource",
+  description: "IDEAS typeInstance: IndividualResource is an instance of SingletonResource; a IndividualResource individual is a member of a SingletonResource individual.",
+  many: { object: o_IndividualResource, metadata: { apiName: "memberOfSingletonResource", displayName: "memberOfSingletonResource" } },
+  toMany: { object: o_SingletonResource, metadata: { apiName: "IndividualResourceMembers", displayName: "IndividualResourceMembers" } },
+});
+export const x_typeInstance_IndividualType_Powertype = defineLink({
+  apiName: "typeInstanceIndividualTypePowertype",
+  description: "IDEAS typeInstance: IndividualType is an instance of Powertype; a IndividualType individual is a member of a Powertype individual.",
+  many: { object: o_IndividualType, metadata: { apiName: "memberOfPowertype", displayName: "memberOfPowertype" } },
+  toMany: { object: o_Powertype, metadata: { apiName: "IndividualTypeMembers", displayName: "IndividualTypeMembers" } },
+});
+export const x_typeInstance_IndividualTypeType_Powertype = defineLink({
+  apiName: "typeInstanceIndividualTypeTypePowertype",
+  description: "IDEAS typeInstance: IndividualTypeType is an instance of Powertype; a IndividualTypeType individual is a member of a Powertype individual.",
+  many: { object: o_IndividualTypeType, metadata: { apiName: "memberOfPowertype", displayName: "memberOfPowertype" } },
+  toMany: { object: o_Powertype, metadata: { apiName: "IndividualTypeTypeMembers", displayName: "IndividualTypeTypeMembers" } },
+});
+export const x_typeInstance_TupleType_Powertype = defineLink({
+  apiName: "typeInstanceTupleTypePowertype",
+  description: "IDEAS typeInstance: TupleType is an instance of Powertype; a TupleType individual is a member of a Powertype individual.",
+  many: { object: o_TupleType, metadata: { apiName: "memberOfPowertype", displayName: "memberOfPowertype" } },
+  toMany: { object: o_Powertype, metadata: { apiName: "TupleTypeMembers", displayName: "TupleTypeMembers" } },
 });

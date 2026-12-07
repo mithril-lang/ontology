@@ -46,17 +46,16 @@ cd osdk && pnpm install && pnpm run build # maker validates the definitions and 
 
 Mapping (checked counts in parentheses):
 
-- Each class (196, including external and punned Class facets) is an interface `<Class>Interface` and an object type `<Class>` that implements it. `rdfs:subClassOf` is the interface's `extends` (205).
-- Every individual has three shared property types: `iri` (primary key), `name` (title) and an optional `description`. The roots of the class hierarchy (`Thing`, `WholePartType`) declare them; every other interface inherits them through `extends`.
-- Each association with both places typed (83, the same set as the SHACL node shapes) is an interface link constraint from the domain interface to the range interface (`toMany`, `required: false`, so subclasses inherit it), and a many-to-many link type between the domain and range object types. The link is named after the association on the domain side and `<association>Inverse` on the range side. Domain is `place1Type` and range is `place2Type`, as above.
+- **Entities.** Every class (196) and every association (100) is an entity; the three punned terms (`TupleType`, `tuple`, `WholePartType`) are one entity each, so there are 293. IDEAS treats an association as a tuple type, a kind of `Thing`, so associations get the same treatment as classes. Each entity is an interface `<Name>Interface` and an object type `<Name>` that implements it. An association's object type holds its tuples.
+- **Hierarchy.** `rdfs:subClassOf` and `rdfs:subPropertyOf` are both the interface's `extends` (205 + 103 = 308). Querying an interface returns the individuals of every subclass, and the tuples of every sub-association: querying `WholePartTypeInterface` also returns `activityPartOfCapability` tuples. Both hierarchies end at `Thing`, which declares the shared property types `iri` (primary key), `name` (title) and an optional `description`; every other interface inherits them.
+- **Places.** Each association has place links from its tuple to the individual in each place: an interface link constraint `place1` / `place2` (and `place3` for `associationOfInformation`), `toOne`, and a one-to-many link type whose foreign key is the tuple object's `place1` / `place2` / `place3` property (201). Domain is `place1Type` and range is `place2Type`, as above.
+- **Direct links.** Each association is also a link from place1 to place2, for traversal without going through tuples: an interface link constraint (`toMany`) and a many-to-many link type, named after the association on the place1 side and `<association>Inverse` on the place2 side (100).
+- **Untyped places.** Where the DM2 does not type a place, it is filled with the association's IDEAS `placeType` when one is stated (`TupleType` → `Type`, `tuple` → `Thing`), otherwise with `Thing`, the OWL default. The filled places (26) say so in the link description.
+- **IDEAS instance links.** `powertypeInstance` (106) and `typeInstance` (6) relate classes to classes, and OSDK has no relation between types, so they are read at instance level as many-to-many link types: for `powertypeInstance(Activity, ActivityType)`, an `ActivityType` individual has `Activity` members (`Activity.memberOfActivityType`, `ActivityType.ActivityMembers`).
+- All interface link constraints are `required: false`. A sub-association's interface restates `place1` / `place2` with its narrower place types; `maker` accepts this, but it has not been tried on a Foundry install.
 - `Property` is an OSDK reserved word, so its object type is `Dm2Property`; its display name and interface (`PropertyInterface`) keep the DM2 name. It is the only renamed term.
 
-These are not in the OSDK definitions yet; they stay in the TTL/JSON only:
-
-- `rdfs:subPropertyOf` (103 edges). OSDK link types have no supertype, so this has no native counterpart.
-- The 17 associations without both places typed. An OSDK link needs both ends. A missing place could be given `Thing` (the OWL default) or taken from a super-association, but the source states neither, so nothing is invented here.
-- `powertypeInstance` (106) and `typeInstance` (6). These relate classes to classes, and OSDK has no relation between object types or interfaces. Their instance-level reading (an `ActivityType` individual has `Activity` members) could be a link type between the two object types.
-- The n-ary places (3). Object types have no datasource configured; `maker` gives each the default dataset datasource.
+In all, 293 object types, 293 interfaces, 301 interface link constraints and 413 link types (201 place, 100 direct, 112 IDEAS). Object types have no datasource configured; `maker` gives each the default dataset datasource. Only the EA connectors with an empty end (see above) are not expressed.
 
 ### Sources
 
