@@ -10,9 +10,16 @@
   },
   "scripts": {
     "build": "maker -i .ontology/ontology.mts -o ontology.json",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "wire": "node scripts/ir-to-wire.mjs ontology.json ontology-wire.json",
+    "sdk": "pnpm run build && pnpm run wire && osdk unstable typescript generate --ontologyPath ontology-wire.json --outDir sdk --version \"$npm_package_version\" --packageType module --clean --skipPackageJsonUpdate",
+    "sdk:typecheck": "tsc -p tsconfig.sdk.json"
   },
   "devDependencies": {
+    "@osdk/api": "2.99.0",
+    "@osdk/cli": "0.127.0",
+    "@osdk/client": "2.99.0",
+    "@osdk/generator-converters.ontologyir": "2.98.0",
     "@osdk/maker": "0.97.0",
     "typescript": "5.9.3"
   }
