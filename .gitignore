@@ -118,3 +118,6 @@ material
 # OSDK ontology IR (built by `cd osdk && pnpm run build`)
 osdk/ontology.json
 osdk/value-types.json
+osdk/ontology-wire.json
+# Generated OSDK TypeScript SDK (built by `cd osdk && pnpm run sdk`)
+osdk/sdk/

@@ -57,6 +57,23 @@ Mapping (checked counts in parentheses):
 
 In all, 293 object types, 293 interfaces, 301 interface link constraints and 413 link types (201 place, 100 direct, 112 IDEAS). Object types have no datasource configured; `maker` gives each the default dataset datasource. Only the EA connectors with an empty end (see above) are not expressed.
 
+#### OSDK TypeScript SDK (local generation)
+
+`pnpm run sdk` in `osdk/` builds a TypeScript OSDK client SDK from these definitions without a Foundry stack. It writes `osdk/sdk/`, which is not committed:
+
+```bash
+cd osdk && pnpm install
+pnpm run sdk            # maker -> scripts/ir-to-wire.mjs -> osdk unstable typescript generate
+pnpm run sdk:typecheck  # tsc over the generated SDK and examples/sdk-usage.ts
+```
+
+`scripts/ir-to-wire.mjs` converts the `maker` IR to the wire metadata that `@osdk/cli` reads, with `OntologyIrToFullMetadataConverter` from `@osdk/generator-converters.ontologyir`. That converter is local and does not fill in what a Foundry stack computes on the server, so the script adds it:
+
+- For each interface: all its ancestors (`allExtendsInterfaces`), the properties and links it inherits (`allProperties`, `allPropertiesV2`, `allLinks`), and every object type that implements it directly or through a sub-interface (`implementedByObjectTypes`).
+- For each object type: its own interface and all that interface's ancestors (`implementsInterfaces`), and the mapping from each interface property to the object's property (`implementsInterfaces2`), taken from the `maker` IR.
+
+Without these, a sub-interface such as `ActivityInterface` has no properties in the SDK, and object types implement no interfaces. [`examples/sdk-usage.ts`](osdk/examples/sdk-usage.ts) shows an interface query that returns the tuples of every sub-association (`WholePartTypeInterface`), place links, direct links and IDEAS membership links. It is typechecked only; it has not been run against a Foundry stack. `--asPackage` is not used, because `@osdk/cli` 0.127.0 then tries to generate a v1 SDK and fails.
+
 ### Sources
 
 Both files come from the DoD CIO [DM2 Data Dictionary and Model Files](https://dowcio.war.gov/Library/DoD-Architecture-Framework/dodaf20_logical/) page:
