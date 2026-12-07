@@ -51,7 +51,12 @@ Mapping (checked counts in parentheses):
 - Each association with both places typed (83, the same set as the SHACL node shapes) is an interface link constraint from the domain interface to the range interface (`toMany`, `required: false`, so subclasses inherit it), and a many-to-many link type between the domain and range object types. The link is named after the association on the domain side and `<association>Inverse` on the range side. Domain is `place1Type` and range is `place2Type`, as above.
 - `Property` is an OSDK reserved word, so its object type is `Dm2Property`; its display name and interface (`PropertyInterface`) keep the DM2 name. It is the only renamed term.
 
-OSDK has no counterpart for these, so they stay in the TTL/JSON only: `rdfs:subPropertyOf` (103 edges), the 17 associations that do not have both places typed, `powertypeInstance` (106), `typeInstance` (6) and the n-ary places (3). Object types have no datasource configured; `maker` gives each the default dataset datasource.
+These are not in the OSDK definitions yet; they stay in the TTL/JSON only:
+
+- `rdfs:subPropertyOf` (103 edges). OSDK link types have no supertype, so this has no native counterpart.
+- The 17 associations without both places typed. An OSDK link needs both ends. A missing place could be given `Thing` (the OWL default) or taken from a super-association, but the source states neither, so nothing is invented here.
+- `powertypeInstance` (106) and `typeInstance` (6). These relate classes to classes, and OSDK has no relation between object types or interfaces. Their instance-level reading (an `ActivityType` individual has `Activity` members) could be a link type between the two object types.
+- The n-ary places (3). Object types have no datasource configured; `maker` gives each the default dataset datasource.
 
 ### Sources
 

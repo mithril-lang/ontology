@@ -23,8 +23,9 @@ TTL/JSON の OWL 公理を OSDK の語彙へ写す規則:
     -> many-to-many link type（domain object -> range object）。具体的な object 間の辿り口。
        domain 側の link 名はプロパティ名、range 側は `<property>Inverse`。
        place 順は README の規約どおり domain = place1Type、range = place2Type。
-- OSDK に対応物がないもの（rdfs:subPropertyOf 103、domain/range の片方しかない property、
-  IDEAS powertypeInstance / typeInstance / n-ary place）は定義しない。TTL/JSON が持つ。
+- 次は定義しない（TTL/JSON が持つ）。subPropertyOf 103 は OSDK の link に上位型がなく対応物がない。
+  domain/range が揃わない 17 は link に両端が要るが、source が端を述べないので補わない。
+  IDEAS powertypeInstance / typeInstance はクラス間の関係で、OSDK に型どうしの関係がない。n-ary place も同様。
   件数は stdout の COUNT 行と README に書く。
 
 終了コード: 0 = 生成（または --check で一致）/ 1 = 件数・参照の検査に失敗 / 3 = --check で差分あり。
@@ -241,10 +242,10 @@ def render(src: dict, doc: dict) -> tuple[str, dict, list[str]]:
         "link_types": n_links,
     }
     gaps = {
-        "sub_property_of (no OSDK equivalent)": sum(len(p["sub_property_of"]) for p in doc["properties"]),
+        "sub_property_of (no OSDK link supertype)": sum(len(p["sub_property_of"]) for p in doc["properties"]),
         "properties without both places (no link)": sum(1 for p in doc["properties"] if not (p["domain"] and p["range"])),
-        "ideas powertypeInstance (TTL/JSON only)": len(doc["ideas_relations"]["powertype_instance"]),
-        "ideas typeInstance (TTL/JSON only)": len(doc["ideas_relations"]["type_instance"]),
+        "ideas powertypeInstance (class-to-class, TTL/JSON only)": len(doc["ideas_relations"]["powertype_instance"]),
+        "ideas typeInstance (class-to-class, TTL/JSON only)": len(doc["ideas_relations"]["type_instance"]),
         "ideas n-ary places (TTL/JSON only)": len(doc["ideas_relations"]["place3"]) + len(doc["ideas_relations"]["place"]),
     }
     renamed = sorted(n for n in classes if object_api_name(n) != n)
