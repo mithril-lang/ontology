@@ -29,6 +29,30 @@ uv run scripts/gen_dm2_ttl.py --check  # exit 3 if the committed files are stale
 
 The script checks the counts stated in this README (196 classes, 100 object properties, 205 sub-class edges, 103 sub-property edges, 86 domains, 88 ranges, 83 node shapes) and that no IRI is dangling.
 
+### Palantir OSDK ontology-as-code (for Foundry / OSDK consumers)
+
+[`scripts/gen_dm2_osdk.py`](scripts/gen_dm2_osdk.py) writes the same DM2 content as [Palantir OSDK ontology-as-code](https://palantir.github.io/osdk-ts/ontology-as-code.md) for `@osdk/maker`. It reuses the derivation and count checks of `scripts/gen_dm2_ttl.py`, so the IRIs, edges and places are the same.
+
+| File | Role |
+|---|---|
+| [`osdk/.ontology/ontology.mts`](osdk/.ontology/ontology.mts) | `defineSharedPropertyType` / `defineInterface` / `defineObject` / `defineInterfaceLinkConstraint` / `defineLink` calls (generated) |
+| [`osdk/package.json`](osdk/package.json) | Pins `@osdk/maker` 0.97.0 exactly (the maker CLI and IR are pre-1.0) |
+
+```bash
+uv run scripts/gen_dm2_osdk.py           # regenerate osdk/.ontology/ontology.mts
+uv run scripts/gen_dm2_osdk.py --check   # exit 3 if the committed file is stale, 1 if a count check fails
+cd osdk && pnpm install && pnpm run build # maker validates the definitions and writes osdk/ontology.json (IR, not committed)
+```
+
+Mapping (checked counts in parentheses):
+
+- Each class (196, including external and punned Class facets) is an interface `<Class>Interface` and an object type `<Class>` that implements it. `rdfs:subClassOf` is the interface's `extends` (205).
+- Every individual has three shared property types: `iri` (primary key), `name` (title) and an optional `description`. The roots of the class hierarchy (`Thing`, `WholePartType`) declare them; every other interface inherits them through `extends`.
+- Each association with both places typed (83, the same set as the SHACL node shapes) is an interface link constraint from the domain interface to the range interface (`toMany`, `required: false`, so subclasses inherit it), and a many-to-many link type between the domain and range object types. The link is named after the association on the domain side and `<association>Inverse` on the range side. Domain is `place1Type` and range is `place2Type`, as above.
+- `Property` is an OSDK reserved word, so its object type is `Dm2Property`; its display name and interface (`PropertyInterface`) keep the DM2 name. It is the only renamed term.
+
+OSDK has no counterpart for these, so they stay in the TTL/JSON only: `rdfs:subPropertyOf` (103 edges), the 17 associations that do not have both places typed, `powertypeInstance` (106), `typeInstance` (6) and the n-ary places (3). Object types have no datasource configured; `maker` gives each the default dataset datasource.
+
 ### Sources
 
 Both files come from the DoD CIO [DM2 Data Dictionary and Model Files](https://dowcio.war.gov/Library/DoD-Architecture-Framework/dodaf20_logical/) page:
