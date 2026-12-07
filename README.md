@@ -4,7 +4,7 @@ This repository is the Mithril source for a projection of the official DoDAF Met
 
 ## Layers
 
-The repository has one data source and two generated outputs:
+The repository has one data source and one generator per consumer. [`scripts/gen-dm2.cljk`](scripts/gen-dm2.cljk) writes the Mithril outputs below; the Turtle/JSON and OSDK outputs follow in their own sections.
 
 | File | Role |
 |---|---|
@@ -42,6 +42,7 @@ The script checks the counts stated in this README (196 classes, 100 object prop
 uv run scripts/gen_dm2_osdk.py           # regenerate osdk/.ontology/ontology.mts
 uv run scripts/gen_dm2_osdk.py --check   # exit 3 if the committed file is stale, 1 if a count check fails
 cd osdk && pnpm install && pnpm run build # maker validates the definitions and writes osdk/ontology.json (IR, not committed)
+pnpm run typecheck                         # tsc --noEmit over osdk/.ontology/*.mts (osdk/tsconfig.json)
 ```
 
 Mapping (checked counts in parentheses):
@@ -136,6 +137,6 @@ kbb --backend sci --classpath "$(kbb -Spath)" \
   bin/mithril.cljk compile-ontology <path-to>/ontology/dodaf-v2-02.mith
 ```
 
-`source/dm2-2.02.edn` is the canonical source. Both files under `ontology/` are generated from it, so do not hand-edit them. Change the source or the generator, then regenerate.
+`source/dm2-2.02.edn` is the canonical source. Every file under `ontology/` (`dodaf-v2-02.mith`, `dodaf-v2-02-views.edn`, `dm2-2.02.ttl`, `dm2-2.02.json`) and `osdk/.ontology/ontology.mts` is generated from it, so do not hand-edit them. Change the source or the generator, then regenerate.
 
 Reference compile output (MITHRIL-2320): `graph-digest: sha256:ad939f2f7610da676bb23c3db09129f9260589a6a7efdca40de519c5d7d33bed`.
