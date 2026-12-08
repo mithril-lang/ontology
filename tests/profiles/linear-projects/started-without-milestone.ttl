@@ -1,0 +1,5 @@
+# expect: StartedProjectHasMilestone
+@prefix lp: <https://mithril.fund/ontology/profile/linear-projects/1.0.0#> .
+@prefix dm2: <https://mithril.fund/ontology/dm2/2.02#> .
+@prefix ex: <https://example.org/> .
+ex:proj a lp:Project ; lp:projectStatus "started" .

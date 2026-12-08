@@ -1,0 +1,278 @@
+{
+  "profileId": "linear_projects",
+  "profileVersion": "1.0.0",
+  "dm2Version": "2.02",
+  "generatedFrom": "source/profiles/linear-projects.edn",
+  "terms": [
+    {
+      "id": "initiative",
+      "linear": "Initiative",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Initiative",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#Vision"
+    },
+    {
+      "id": "project",
+      "linear": "Project",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Project",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#Project"
+    },
+    {
+      "id": "project_milestone",
+      "linear": "ProjectMilestone",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#ProjectMilestone",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#MeasureOfDesire"
+    },
+    {
+      "id": "issue",
+      "linear": "Issue",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Issue",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#IndividualActivity"
+    },
+    {
+      "id": "project_update",
+      "linear": "ProjectUpdate",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#ProjectUpdate",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#MeasureOfEffect"
+    },
+    {
+      "id": "capability_label",
+      "linear": "ProjectLabel (cap:<id>)",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Capability",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#Capability"
+    },
+    {
+      "id": "user",
+      "linear": "User",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#User",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#IndividualPerformer"
+    },
+    {
+      "id": "team",
+      "linear": "Team",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Team",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#Organization"
+    },
+    {
+      "id": "issue_in_project",
+      "linear": "Issue.project",
+      "term": "https://mithril.fund/ontology/dm2/2.02#wholePart",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#wholePart"
+    },
+    {
+      "id": "issue_blocks",
+      "linear": "IssueRelation(type=blocks)",
+      "term": "https://mithril.fund/ontology/dm2/2.02#beforeAfter",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#beforeAfter"
+    },
+    {
+      "id": "issue_assignee",
+      "linear": "Issue.assignee",
+      "term": "https://mithril.fund/ontology/dm2/2.02#activityPerformedByPerformer",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#activityPerformedByPerformer"
+    },
+    {
+      "id": "issue_capability",
+      "linear": "Project.labels(cap:) via the issue's project",
+      "term": "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability"
+    },
+    {
+      "id": "capability_parent",
+      "linear": "(none: cap: label name prefix)",
+      "term": "https://mithril.fund/ontology/dm2/2.02#WholePartType",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#WholePartType"
+    },
+    {
+      "id": "milestone_of_project",
+      "linear": "ProjectMilestone.project",
+      "term": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual"
+    },
+    {
+      "id": "update_of_project",
+      "linear": "ProjectUpdate.project",
+      "term": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "dm2": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual"
+    },
+    {
+      "id": "initiative_project",
+      "linear": "Initiative.projects",
+      "term": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#initiativeProject",
+      "dm2": null
+    }
+  ],
+  "views": [
+    {
+      "id": "project-list",
+      "title": "Projects by initiative",
+      "models": [
+        {
+          "id": "PV-1",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#PV-1",
+          "title": "PV-1: Project Portfolio Relationships"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Project",
+        "https://mithril.fund/ontology/dm2/2.02#Vision",
+        "https://mithril.fund/ontology/dm2/2.02#Organization",
+        "https://mithril.fund/ontology/dm2/2.02#Performer"
+      ]
+    },
+    {
+      "id": "project-header",
+      "title": "Project header",
+      "models": [
+        {
+          "id": "PV-1",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#PV-1",
+          "title": "PV-1: Project Portfolio Relationships"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Project",
+        "https://mithril.fund/ontology/dm2/2.02#Vision",
+        "https://mithril.fund/ontology/dm2/2.02#Performer",
+        "https://mithril.fund/ontology/dm2/2.02#Organization",
+        "https://mithril.fund/ontology/dm2/2.02#temporalBoundary"
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Milestones",
+      "models": [
+        {
+          "id": "PV-2",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#PV-2",
+          "title": "PV-2: Project Timelines"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Project",
+        "https://mithril.fund/ontology/dm2/2.02#desiredEffect",
+        "https://mithril.fund/ontology/dm2/2.02#MeasureOfDesire",
+        "https://mithril.fund/ontology/dm2/2.02#temporalBoundary",
+        "https://mithril.fund/ontology/dm2/2.02#desiredEffectIsRealizedByProjectType"
+      ]
+    },
+    {
+      "id": "timeline",
+      "title": "Timeline",
+      "models": [
+        {
+          "id": "PV-2",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#PV-2",
+          "title": "PV-2: Project Timelines"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Project",
+        "https://mithril.fund/ontology/dm2/2.02#Activity",
+        "https://mithril.fund/ontology/dm2/2.02#beforeAfter",
+        "https://mithril.fund/ontology/dm2/2.02#temporalBoundary",
+        "https://mithril.fund/ontology/dm2/2.02#MeasureOfDesire"
+      ]
+    },
+    {
+      "id": "issues",
+      "title": "Issues",
+      "models": [
+        {
+          "id": "PV-2",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#PV-2",
+          "title": "PV-2: Project Timelines"
+        },
+        {
+          "id": "OV-5b",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#OV-5b",
+          "title": "OV-5b: Activity Model"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Activity",
+        "https://mithril.fund/ontology/dm2/2.02#Performer",
+        "https://mithril.fund/ontology/dm2/2.02#activityPerformedByPerformer",
+        "https://mithril.fund/ontology/dm2/2.02#beforeAfter"
+      ]
+    },
+    {
+      "id": "blocks",
+      "title": "Blocks",
+      "models": [
+        {
+          "id": "OV-5b",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#OV-5b",
+          "title": "OV-5b: Activity Model"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Activity",
+        "https://mithril.fund/ontology/dm2/2.02#beforeAfter"
+      ]
+    },
+    {
+      "id": "capability-taxonomy",
+      "title": "Capabilities",
+      "models": [
+        {
+          "id": "CV-2",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#CV-2",
+          "title": "CV-2: Capability Taxonomy"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Capability",
+        "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability",
+        "https://mithril.fund/ontology/dm2/2.02#wholePart"
+      ]
+    },
+    {
+      "id": "capability-phasing",
+      "title": "Capability phasing",
+      "models": [
+        {
+          "id": "CV-3",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#CV-3",
+          "title": "CV-3: Capability Phasing"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Capability",
+        "https://mithril.fund/ontology/dm2/2.02#Project",
+        "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability",
+        "https://mithril.fund/ontology/dm2/2.02#temporalBoundary"
+      ]
+    },
+    {
+      "id": "project-capability",
+      "title": "Projects × capabilities",
+      "models": [
+        {
+          "id": "PV-3",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#PV-3",
+          "title": "PV-3: Project to Capability Mapping"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Project",
+        "https://mithril.fund/ontology/dm2/2.02#Capability",
+        "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability"
+      ]
+    },
+    {
+      "id": "updates",
+      "title": "Project updates",
+      "models": [
+        {
+          "id": "PV-2",
+          "iri": "https://mithril.fund/ontology/dm2/2.02/views#PV-2",
+          "title": "PV-2: Project Timelines"
+        }
+      ],
+      "concepts": [
+        "https://mithril.fund/ontology/dm2/2.02#Project",
+        "https://mithril.fund/ontology/dm2/2.02#MeasureOfEffect"
+      ]
+    }
+  ]
+}

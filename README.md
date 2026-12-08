@@ -117,6 +117,52 @@ The mapping codes are `o`, `n`, `np`, `s`, `df`, `dfo`, `if` and `ifo`. They are
 
 DoD does not publish a stable public RDF namespace for DM2 terms. All IRIs here (`https://mithril.fund/ontology/dm2/2.02#`, `/shapes#`, `/views#` and `/ideas#`) are local identifiers, and must not be mistaken for DoD-issued IRIs. This repository is a machine-checkable projection of the DM2 2.02 terms, their supertype and tuple-place structure, the dictionary's model mapping, and the IDEAS instance links (`powertypeInstance`, `typeInstance`) and n-ary places — every EA connector with a named end is expressed somewhere. The IDEAS 4D extensional semantics themselves are a documented modeling convention, not axioms in OWL. It makes no DoDAF conformance claim: that also requires data exchange in accordance with the PES, which is not provided here.
 
+## Profiles
+
+A profile reads another vocabulary with DM2 terms, without adding DM2 terms. Each profile has one
+hand-written source and four generated files:
+
+| File | Role |
+|---|---|
+| [`source/profiles/linear-projects.edn`](source/profiles/linear-projects.edn) | Source: objects, links, shapes and view blocks |
+| [`scripts/gen_profile.py`](scripts/gen_profile.py) | Generator and checker |
+| [`ontology/profiles/linear-projects.vocabulary.ttl`](ontology/profiles/linear-projects.vocabulary.ttl) | Profile classes (`rdfs:subClassOf` a DM2 class) and properties (generated) |
+| [`ontology/profiles/linear-projects.shapes.ttl`](ontology/profiles/linear-projects.shapes.ttl) | SHACL shapes for instance data (generated) |
+| [`ontology/profiles/linear-projects.mapping.json`](ontology/profiles/linear-projects.mapping.json) | The same mapping in the workspace-ontology-profile-mapping-v1 form (generated) |
+| [`ontology/profiles/linear-projects.views.json`](ontology/profiles/linear-projects.views.json) | Source term ↔ profile term ↔ DM2 term, and page blocks with their DoDAF models (generated) |
+
+```bash
+uv run scripts/gen_profile.py          # regenerate
+uv run scripts/gen_profile.py --check  # exit 3 if a generated file is stale, 1 if a check fails
+```
+
+The checker fails when a profile names a DM2 term that is not in `ontology/dm2-2.02.json`, uses a
+profile term it does not declare, or puts a concept in a view block that is not in that DoDAF
+model's `:concepts` in `ontology/dodaf-v2-02-views.edn`. `--check` also validates the fixtures in
+`tests/profiles/<profile>/` with pyshacl: each fixture's first line `# expect: <ShapeId> ...` (or
+`conforms`) states the shapes it must violate.
+
+### Linear Projects
+
+`linear-projects` reads Linear's project vocabulary. Linear is named only to say which vocabulary is
+read; the profile is not published by or affiliated with Linear.
+
+| Linear | Profile | DM2 2.02 |
+|---|---|---|
+| Initiative | `lp:Initiative` | `Vision` |
+| Project | `lp:Project` | `Project` |
+| Project milestone | `lp:ProjectMilestone` | `MeasureOfDesire`, measuring the project (`measureOfIndividual`) |
+| Issue | `lp:Issue` | `IndividualActivity`, part of the project (`wholePart`) |
+| Issue relation `blocks` | — | `beforeAfter` (finish-to-start) |
+| Assignee | `lp:User` | `IndividualPerformer` (`activityPerformedByPerformer`) |
+| Project update | `lp:ProjectUpdate` | `MeasureOfEffect` (`measureOfIndividual`) |
+| Project label `cap:<id>` | `lp:Capability` | `Capability` (`activityPartOfCapability`; taxonomy by `WholePartType`) |
+| Team | `lp:Team` | `Organization` |
+| Initiative → projects | `lp:initiativeProject` | none: reads as `visionIsRealizedByDesiredEffect` then `desiredEffectIsRealizedByProjectType` |
+
+An issue is related to its project with `wholePart` between individuals, not
+`activityPartOfProjectType`, whose place 1 is the project's type.
+
 ## Regenerate and check
 
 ```sh

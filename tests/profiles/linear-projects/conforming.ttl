@@ -1,0 +1,13 @@
+# expect: conforms
+@prefix lp: <https://mithril.fund/ontology/profile/linear-projects/1.0.0#> .
+@prefix dm2: <https://mithril.fund/ontology/dm2/2.02#> .
+@prefix ex: <https://example.org/> .
+ex:init a lp:Initiative ; lp:initiativeProject ex:proj .
+ex:proj a lp:Project ; lp:projectStatus "started" ; dm2:wholePart ex:i1 , ex:i2 .
+ex:m1 a lp:ProjectMilestone ; dm2:measureOfIndividual ex:proj .
+ex:u1 a lp:ProjectUpdate ; dm2:measureOfIndividual ex:proj .
+ex:i1 a lp:Issue ; dm2:beforeAfter ex:i2 .
+ex:i2 a lp:Issue .
+ex:alice a lp:User ; dm2:activityPerformedByPerformer ex:i1 .
+ex:capRoot a lp:Capability ; dm2:WholePartType ex:capLeaf .
+ex:capLeaf a lp:Capability ; dm2:activityPartOfCapability ex:i1 .

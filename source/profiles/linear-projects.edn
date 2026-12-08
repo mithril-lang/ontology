@@ -1,0 +1,113 @@
+;; Linear Projects profile of DM2 2.02: how to read Linear's project vocabulary (Initiative, Project,
+;; Project milestone, Issue, blocks, Project update, project label) with DM2 terms.
+;;
+;; This file is the source. scripts/gen_profile.py writes ontology/profiles/linear-projects.*
+;; from it and checks that every DM2 term exists and that every view block uses only the
+;; concepts of its DoDAF model (ontology/dodaf-v2-02-views.edn).
+;;
+;; Names: "dm2:<Term>" is https://mithril.fund/ontology/dm2/2.02#<Term>;
+;;        "lp:<Term>"  is this profile's namespace (see :profile/namespace).
+;; Like the DM2 IRIs, these are local identifiers. Linear is a product name used to say which
+;; vocabulary is read; nothing here is published by or affiliated with Linear.
+{:profile/id "linear_projects"
+ :profile/version "1.0.0"
+ :profile/namespace "https://mithril.fund/ontology/profile/linear-projects/1.0.0#"
+ :profile/shapes-namespace "https://mithril.fund/ontology/profile/linear-projects/1.0.0/shapes#"
+ :dm2/version "2.02"
+
+ :objects
+ [{:id "initiative" :family "project" :term "lp:Initiative" :linear "Initiative" :dm2 "dm2:Vision"
+   :reason "An initiative names a future state that several projects realise, without saying how: a DM2 Vision."}
+  {:id "project" :family "project" :term "lp:Project" :linear "Project" :dm2 "dm2:Project"
+   :reason "A temporary endeavour with activities, desired effects and a time extent: a DM2 Project."}
+  {:id "project_milestone" :family "measure" :term "lp:ProjectMilestone" :linear "ProjectMilestone" :dm2 "dm2:MeasureOfDesire"
+   :reason "A milestone states a desired level of the project's outcome by a date: a MeasureOfDesire of the project."}
+  {:id "issue" :family "activity" :term "lp:Issue" :linear "Issue" :dm2 "dm2:IndividualActivity"
+   :reason "An issue is one piece of work done once, with a start and an end: an individual activity."}
+  {:id "project_update" :family "measure" :term "lp:ProjectUpdate" :linear "ProjectUpdate" :dm2 "dm2:MeasureOfEffect"
+   :reason "A project update reports the measured state (health, progress) of the project at a point in time: a MeasureOfEffect."}
+  {:id "capability_label" :family "capability" :term "lp:Capability" :linear "ProjectLabel (cap:<id>)" :dm2 "dm2:Capability"
+   :reason "Linear has no capability. A project label whose name starts with cap: names one; the issues that build it are part of it."}
+  {:id "user" :family "performer" :term "lp:User" :linear "User" :dm2 "dm2:IndividualPerformer"
+   :reason "A person or agent account that does issues: an individual performer."}
+  {:id "team" :family "performer" :term "lp:Team" :linear "Team" :dm2 "dm2:Organization"
+   :reason "A team owns issues and projects: an organization."}]
+
+ :links
+ [{:id "issue_in_project" :family "project" :linear "Issue.project"
+   :predicate "dm2:wholePart" :domain "lp:Project" :range "lp:Issue"
+   :reason "The project is the whole and the issue a part, both individuals. (activityPartOfProjectType relates the activity to the project's type, not to this project.)"}
+  {:id "issue_blocks" :family "activity" :linear "IssueRelation(type=blocks)"
+   :predicate "dm2:beforeAfter" :domain "lp:Issue" :range "lp:Issue"
+   :reason "A blocks B: A must end before B starts, the DM2 beforeAfter couple (finish-to-start)."}
+  {:id "issue_assignee" :family "activity" :linear "Issue.assignee"
+   :predicate "dm2:activityPerformedByPerformer" :domain "lp:User" :range "lp:Issue"
+   :reason "The assignee performs the issue. Place 1 is the performer, as in the DM2 EA model."}
+  {:id "issue_capability" :family "capability" :linear "Project.labels(cap:) via the issue's project"
+   :predicate "dm2:activityPartOfCapability" :domain "lp:Capability" :range "lp:Issue"
+   :reason "The issue is part of the activity that builds the capability."}
+  {:id "capability_parent" :family "capability" :linear "(none: cap: label name prefix)"
+   :predicate "dm2:WholePartType" :domain "lp:Capability" :range "lp:Capability"
+   :reason "A capability taxonomy (CV-2) is whole-part between capability types."}
+  {:id "milestone_of_project" :family "measure" :linear "ProjectMilestone.project"
+   :predicate "dm2:measureOfIndividual" :domain "lp:ProjectMilestone" :range "lp:Project"
+   :reason "The milestone measures the project it belongs to."}
+  {:id "update_of_project" :family "measure" :linear "ProjectUpdate.project"
+   :predicate "dm2:measureOfIndividual" :domain "lp:ProjectUpdate" :range "lp:Project"
+   :reason "The update measures the project at the time it was posted."}
+  {:id "initiative_project" :family "project" :linear "Initiative.projects"
+   :predicate "lp:initiativeProject" :domain "lp:Initiative" :range "lp:Project" :dm2 nil
+   :reason "DM2 has no direct relation; it reads as visionIsRealizedByDesiredEffect then desiredEffectIsRealizedByProjectType, so the profile keeps its own predicate."}]
+
+ ;; Literal properties the shapes need.
+ :data-properties
+ [{:term "lp:projectStatus" :domain "lp:Project" :linear "Project.status.type"
+   :values ["backlog" "planned" "started" "paused" "completed" "canceled"]}]
+
+ ;; Constraints on instance data. :kind :sparql shapes select the focus nodes that violate them.
+ :shapes
+ [{:id "IssueInOneProject" :target "lp:Issue"
+   :message "An issue belongs to exactly one project (dm2:wholePart from an lp:Project)."
+   :kind :qualified :inverse-path "dm2:wholePart" :class "lp:Project" :min 1 :max 1}
+  {:id "MilestoneOfOneProject" :target "lp:ProjectMilestone"
+   :message "A milestone measures exactly one project."
+   :kind :qualified :path "dm2:measureOfIndividual" :class "lp:Project" :min 1 :max 1}
+  {:id "AssigneeIsUser" :target "lp:Issue"
+   :message "An issue's performer, if any, is a user."
+   :kind :class :inverse-path "dm2:activityPerformedByPerformer" :class "lp:User"}
+  {:id "StartedProjectHasMilestone" :target "lp:Project"
+   :message "A started project has at least one milestone (a project realises a desired effect)."
+   :kind :sparql
+   :select "SELECT $this WHERE { $this lp:projectStatus \"started\" . FILTER NOT EXISTS { ?m a lp:ProjectMilestone ; dm2:measureOfIndividual $this } }"}
+  {:id "BlocksAcyclic" :target "lp:Issue"
+   :message "Blocks relations have no cycle (dm2:beforeAfter is a strict order)."
+   :kind :sparql
+   :select "SELECT $this WHERE { $this dm2:beforeAfter+ $this }"}
+  {:id "CapabilityTreeAcyclic" :target "lp:Capability"
+   :message "The capability taxonomy has no cycle."
+   :kind :sparql
+   :select "SELECT $this WHERE { $this dm2:WholePartType+ $this }"}]
+
+ ;; Page blocks for a project page, the DoDAF model each one presents, and the DM2 concepts it
+ ;; shows. The generator fails if a concept is not in that model's :concepts.
+ :views
+ [{:id "project-list" :title "Projects by initiative" :models ["PV-1"]
+   :concepts ["dm2:Project" "dm2:Vision" "dm2:Organization" "dm2:Performer"]}
+  {:id "project-header" :title "Project header" :models ["PV-1"]
+   :concepts ["dm2:Project" "dm2:Vision" "dm2:Performer" "dm2:Organization" "dm2:temporalBoundary"]}
+  {:id "milestones" :title "Milestones" :models ["PV-2"]
+   :concepts ["dm2:Project" "dm2:desiredEffect" "dm2:MeasureOfDesire" "dm2:temporalBoundary" "dm2:desiredEffectIsRealizedByProjectType"]}
+  {:id "timeline" :title "Timeline" :models ["PV-2"]
+   :concepts ["dm2:Project" "dm2:Activity" "dm2:beforeAfter" "dm2:temporalBoundary" "dm2:MeasureOfDesire"]}
+  {:id "issues" :title "Issues" :models ["PV-2" "OV-5b"]
+   :concepts ["dm2:Activity" "dm2:Performer" "dm2:activityPerformedByPerformer" "dm2:beforeAfter"]}
+  {:id "blocks" :title "Blocks" :models ["OV-5b"]
+   :concepts ["dm2:Activity" "dm2:beforeAfter"]}
+  {:id "capability-taxonomy" :title "Capabilities" :models ["CV-2"]
+   :concepts ["dm2:Capability" "dm2:activityPartOfCapability" "dm2:wholePart"]}
+  {:id "capability-phasing" :title "Capability phasing" :models ["CV-3"]
+   :concepts ["dm2:Capability" "dm2:Project" "dm2:activityPartOfCapability" "dm2:temporalBoundary"]}
+  {:id "project-capability" :title "Projects × capabilities" :models ["PV-3"]
+   :concepts ["dm2:Project" "dm2:Capability" "dm2:activityPartOfCapability"]}
+  {:id "updates" :title "Project updates" :models ["PV-2"]
+   :concepts ["dm2:Project" "dm2:MeasureOfEffect"]}]}

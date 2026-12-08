@@ -1,0 +1,7 @@
+# expect: projectStatusValues AssigneeIsUser
+@prefix lp: <https://mithril.fund/ontology/profile/linear-projects/1.0.0#> .
+@prefix dm2: <https://mithril.fund/ontology/dm2/2.02#> .
+@prefix ex: <https://example.org/> .
+ex:proj a lp:Project ; lp:projectStatus "doing" ; dm2:wholePart ex:i .
+ex:i a lp:Issue .
+ex:team a lp:Team ; dm2:activityPerformedByPerformer ex:i .
