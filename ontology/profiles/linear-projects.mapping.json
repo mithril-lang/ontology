@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "profileId": "linear_projects",
+  "profileVersion": "1.0.0",
+  "objects": [
+    {
+      "id": "initiative",
+      "family": "project",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Initiative",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#Vision",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#Vision",
+      "reason": "An initiative names a future state that several projects realise, without saying how: a DM2 Vision."
+    },
+    {
+      "id": "project",
+      "family": "project",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Project",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#Project",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#Project",
+      "reason": "A temporary endeavour with activities, desired effects and a time extent: a DM2 Project."
+    },
+    {
+      "id": "project_milestone",
+      "family": "measure",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#ProjectMilestone",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#MeasureOfDesire",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#MeasureOfDesire",
+      "reason": "A milestone states a desired level of the project's outcome by a date: a MeasureOfDesire of the project."
+    },
+    {
+      "id": "issue",
+      "family": "activity",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Issue",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#IndividualActivity",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#IndividualActivity",
+      "reason": "An issue is one piece of work done once, with a start and an end: an individual activity."
+    },
+    {
+      "id": "project_update",
+      "family": "measure",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#ProjectUpdate",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#MeasureOfEffect",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#MeasureOfEffect",
+      "reason": "A project update reports the measured state (health, progress) of the project at a point in time: a MeasureOfEffect."
+    },
+    {
+      "id": "capability_label",
+      "family": "capability",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Capability",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#Capability",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#Capability",
+      "reason": "Linear has no capability. A project label whose name starts with cap: names one; the issues that build it are part of it."
+    },
+    {
+      "id": "user",
+      "family": "performer",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#User",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#IndividualPerformer",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#IndividualPerformer",
+      "reason": "A person or agent account that does issues: an individual performer."
+    },
+    {
+      "id": "team",
+      "family": "performer",
+      "kind": "concrete",
+      "targetType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Team",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#Organization",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#Organization",
+      "reason": "A team owns issues and projects: an organization."
+    }
+  ],
+  "links": [
+    {
+      "id": "issue_in_project",
+      "family": "project",
+      "targetPredicate": "https://mithril.fund/ontology/dm2/2.02#wholePart",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#wholePart",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Project",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Issue",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#wholePart",
+      "reason": "The project is the whole and the issue a part, both individuals. (activityPartOfProjectType relates the activity to the project's type, not to this project.)"
+    },
+    {
+      "id": "issue_blocks",
+      "family": "activity",
+      "targetPredicate": "https://mithril.fund/ontology/dm2/2.02#beforeAfter",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#beforeAfter",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Issue",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Issue",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#beforeAfter",
+      "reason": "A blocks B: A must end before B starts, the DM2 beforeAfter couple (finish-to-start)."
+    },
+    {
+      "id": "issue_assignee",
+      "family": "activity",
+      "targetPredicate": "https://mithril.fund/ontology/dm2/2.02#activityPerformedByPerformer",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#activityPerformedByPerformer",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#User",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Issue",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#activityPerformedByPerformer",
+      "reason": "The assignee performs the issue. Place 1 is the performer, as in the DM2 EA model."
+    },
+    {
+      "id": "issue_capability",
+      "family": "capability",
+      "targetPredicate": "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Capability",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Issue",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#activityPartOfCapability",
+      "reason": "The issue is part of the activity that builds the capability."
+    },
+    {
+      "id": "capability_parent",
+      "family": "capability",
+      "targetPredicate": "https://mithril.fund/ontology/dm2/2.02#WholePartType",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#WholePartType",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Capability",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Capability",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#WholePartType",
+      "reason": "A capability taxonomy (CV-2) is whole-part between capability types."
+    },
+    {
+      "id": "milestone_of_project",
+      "family": "measure",
+      "targetPredicate": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#ProjectMilestone",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Project",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "reason": "The milestone measures the project it belongs to."
+    },
+    {
+      "id": "update_of_project",
+      "family": "measure",
+      "targetPredicate": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "parentType": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#ProjectUpdate",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Project",
+      "dm2Parent": "https://mithril.fund/ontology/dm2/2.02#measureOfIndividual",
+      "reason": "The update measures the project at the time it was posted."
+    },
+    {
+      "id": "initiative_project",
+      "family": "project",
+      "targetPredicate": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#initiativeProject",
+      "parentType": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#initiativeProject",
+      "domain": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Initiative",
+      "range": "https://mithril.fund/ontology/profile/linear-projects/1.0.0#Project",
+      "dm2Parent": null,
+      "reason": "DM2 has no direct relation; it reads as visionIsRealizedByDesiredEffect then desiredEffectIsRealizedByProjectType, so the profile keeps its own predicate."
+    }
+  ],
+  "connectors": []
+}

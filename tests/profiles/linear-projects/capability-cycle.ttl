@@ -1,0 +1,6 @@
+# expect: CapabilityTreeAcyclic
+@prefix lp: <https://mithril.fund/ontology/profile/linear-projects/1.0.0#> .
+@prefix dm2: <https://mithril.fund/ontology/dm2/2.02#> .
+@prefix ex: <https://example.org/> .
+ex:c1 a lp:Capability ; dm2:WholePartType ex:c2 .
+ex:c2 a lp:Capability ; dm2:WholePartType ex:c1 .
