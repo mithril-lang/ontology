@@ -101,6 +101,16 @@ The logical structure is taken from connectors in the EA model. It adds only wha
 
 Only EA connectors with an empty (unnamed) end are unrepresentable and stay under `:axiom-gaps` in the view catalog: 3 `typeInstance` connectors and 1 tuple-place connector with no name. Nothing else is dropped.
 
+#### Information is not a subclass of Resource
+
+The DM2 overview diagram draws Information inside Resource, and the dictionary defines Resource as "Data, Information, Performers, Materiel, or Personnel Types that are produced or consumed". The EA model has no `Information` → `Resource` generalization, so this projection does not assert `Information ⊂ Resource`. The EA model links them through the IDEAS powertype instead:
+
+- `Information ⊂ Representation ⊂ SignType ⊂ IndividualType` (and `Data ⊂ Information`)
+- `InformationType ⊂ RepresentationType ⊂ Resource` (and `DataType ⊂ InformationType`)
+- `powertypeInstance(Information, InformationType)`, `powertypeInstance(Data, DataType)` and `powertypeInstance(Representation, RepresentationType)`
+
+So on the Resource side it is InformationType, the powertype of Information, and not Information itself. An association whose place is typed `Resource` (for example place 2 of `activityProducesResource`) therefore does not accept an `Information` individual by `rdfs:subClassOf` alone. A consumer that wants the diagram's reading can apply the rule "a class fits a place when its powertype does", using the `ideas:powertypeInstance` triples (`ideas_relations.powertype_instance` in `dm2-2.02.json`). That rule gives Information and Data a Resource place. It does not do so for classes such as Condition or Capability, because their powertypes are not under Resource. The rule is a reading for consumers. Nothing is added to the generated hierarchy, and the counts above do not change.
+
 ### 3. View catalog (dictionary mapping)
 
 `ontology/dodaf-v2-02-views.edn` contains the following:
