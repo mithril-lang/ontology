@@ -10,9 +10,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check_release.py
-      - name: Reject an unexpected nested file
-        run: |
-          mkdir -p ontology/.hidden
-          touch ontology/.hidden/example.mts
-          git add -f ontology/.hidden/example.mts
-          if python3 scripts/check_release.py; then exit 1; fi
+      - run: node --test scripts/check_release.test.mjs

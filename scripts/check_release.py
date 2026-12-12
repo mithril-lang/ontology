@@ -7,7 +7,7 @@ digest = '34ce8220aec3c827e509d5f7bc8f1f8b163e533c45c58707f9ed16ecc851467f'
 allowed = {artifact, b'README.md', b'LICENSE', b'AGENTS.md', b'.gitignore',
            b'.github/CODEOWNERS', b'.github/independent-actions.json',
            b'.github/INDEPENDENT_CI.md', b'.github/workflows/public.yml',
-           b'scripts/check_release.py'}
+           b'scripts/check_release.py', b'scripts/check_release.test.mjs'}
 
 
 def check():
