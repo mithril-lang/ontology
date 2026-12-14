@@ -1,5 +1,7 @@
 # DoDAF 2.02 DM2 vocabulary in Mithril
 
+<!-- ontology-document: doc-readme -->
+
 This repository is the Mithril source for a projection of the official DoDAF Meta-Model (DM2) 2.02. It covers the Data Dictionary terms and definitions, the supertype and tuple-place structure of the official Enterprise Architect model, and the dictionary's model-to-concept mapping. The ontology is [`ontology/dodaf-v2-02.mith`](ontology/dodaf-v2-02.mith) and the viewpoint/model catalog is [`ontology/dodaf-v2-02-views.edn`](ontology/dodaf-v2-02-views.edn). Both are generated from [`source/dm2-2.02.edn`](source/dm2-2.02.edn).
 
 ## Layers

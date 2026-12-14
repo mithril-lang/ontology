@@ -1,5 +1,7 @@
 # Independent CI adoption
 
+<!-- ontology-document: doc-github-independent-ci -->
+
 This repository is registered with Mithril's organization-owned CI controller.
 The immutable controller revision, verification scope, runtime readiness and
 publication gates are recorded in [independent-actions.json](independent-actions.json).
