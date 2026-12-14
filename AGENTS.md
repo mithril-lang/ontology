@@ -1,5 +1,7 @@
 # AGENTS.md — mithril-lang/ontology
 
+<!-- ontology-document: doc-agents -->
+
 - Purpose: DoDAF 2.02 DM2 vocabulary in Mithril, with generated Turtle and JSON outputs.
 - Owner: Platform Engineering (Jun Kawasaki, @com-junkawasaki).
 - Visibility: public. Do not change it without Jun's GO.
